@@ -69,6 +69,15 @@ nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
 .wk button.on b{color:#fff}
 .wk button.td{outline:1px solid var(--c2)}
 .wkh{display:flex;justify-content:space-between;align-items:center;margin:6px 2px;font-size:16px}
+.tdh{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 10px}.tdh b{font-size:22px}
+.tdbar{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:8px 0 4px}.tdbar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c3));box-shadow:0 0 12px var(--c2);transition:width .4s}
+.tds{font-size:15px;font-weight:800;color:var(--c2);margin:14px 4px 4px}
+.tdrow{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(0,0,0,.3);margin:8px 0;font-size:18px;border:1px solid transparent;cursor:pointer;user-select:none}
+.tdrow .ck{flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:2px solid var(--c2);display:grid;place-items:center;font-size:18px;color:#001}
+.tdrow.done{opacity:.55}.tdrow.done .ck{background:var(--c2)}.tdrow.done .nm{text-decoration:line-through}
+.tdrow .nm{flex:1}.tdrow .tm{direction:ltr;color:var(--c2);font-weight:800;font-size:16px}.tdrow.nx{border-color:var(--c3);box-shadow:0 0 14px rgba(255,60,172,.25)}
+.gls{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:10px 0}.gls div{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.07);filter:grayscale(1) opacity(.5)}.gls div.f{background:rgba(34,230,255,.18);filter:none}
+.wbtn{display:flex;gap:8px;align-items:center}.wbtn button{flex:1;font-size:18px}
 </style>
 </head>
 <body>
@@ -76,7 +85,8 @@ nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
 <header><img src="data:image/jpeg;base64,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" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--c2);box-shadow:0 0 14px rgba(34,230,255,.5)"><div><h1>مذاكرة مصطفى</h1><small id="hello"></small></div></header>
 <main>
 
-<section class="tab on" id="t-chat">
+<section class="tab on" id="t-today"><div id="todayPage"></div></section>
+<section class="tab" id="t-chat">
   <div class="card" style="padding:10px"><div id="chatBox" style="min-height:42vh;max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px"></div>
     <div class="row" style="margin-top:8px;flex-wrap:nowrap"><textarea id="chatIn" style="min-height:48px;height:48px;margin:0" placeholder="كلمني زي ما بتكلمني على واتساب: النهارده عليا فيزياء 4 وتاريخ 7..."></textarea><button onclick="sendChat()" style="flex:0 0 auto">إرسال</button></div>
   </div>
@@ -185,7 +195,8 @@ nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
 </main>
 
 <nav id="nav">
-  <button class="on" data-t="chat"><span>💬</span>كلمني</button>
+  <button class="on" data-t="today"><span>📅</span>اليوم</button>
+  <button data-t="chat"><span>💬</span>كلمني</button>
   <button data-t="home"><span>🏠</span>الرئيسية</button>
   <button data-t="focus"><span>⏱</span>تركيز</button>
   <button data-t="sum"><span>✨</span>ملخص</button>
@@ -243,7 +254,7 @@ function nextPrayer(){
     for(const n of Object.keys(NAMES)){const [h,m]=t[n].split(':');const at=new Date(dd.getFullYear(),dd.getMonth(),dd.getDate(),+h,+m);if(at>now)return{n,at,t:t[n]}}}
   return null}
 function renderPrayer(){
-  const t=todayTimes();
+  renderToday();const t=todayTimes();
   if(!t){$('pTimes').innerHTML='<div class="mut">محتاج نت مرة واحدة عشان يحمّل المواقيت...</div>';return}
   $('hijri').textContent=t.hijri;
   const nx=nextPrayer();
@@ -279,7 +290,7 @@ function renderTasks(){
   $('schList').innerHTML=list.length?list.map(row).join(''):'<div class="mut">مفيش مهام لسه</div>';
   const d=list.filter(x=>!x.daily);
   $('todayList').innerHTML=d.length?d.map(row).join(''):'<div class="mut">مفيش مهام النهارده، ضيفها من تبويب الجدول</div>';
-  renderWeek();$('dailyHome').innerHTML=list.filter(x=>x.daily).map(row).join('')||'<div class="mut">—</div>';
+  renderToday();renderWeek();$('dailyHome').innerHTML=list.filter(x=>x.daily).map(row).join('')||'<div class="mut">—</div>';
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function saveT(){store('tasks',tasks);renderTasks();renderStats();syncPush()}
@@ -464,6 +475,26 @@ let nud=ld('nud',['10:00','12:30','15:15']);
 function nudgeTime(x,k){const l=tasks.filter(t=>t.nt&&dueOn(t,k)).sort((p,q)=>p.time.localeCompare(q.time));const i=Math.max(0,l.findIndex(t=>t.id===x.id));return nud[Math.min(i,nud.length-1)]}
 function setNud(i,v){if(!/^\d{2}:\d{2}$/.test(v))return;nud[i]=v;store('nud',nud);nudUi();syncPush();toast('اتغيّر وقت التنبيه')}
 function nudUi(){['n0','n1','n2'].forEach((id,i)=>{const e=$(id);if(e){e.value=nud[i];$(id+'t').textContent=fmt12(nud[i])}})}
+let td=ld('td',{});
+function TD(){const k=todayK();if(!td[k]){td[k]={p:{},m:{},w:0,x:{}};Object.keys(td).forEach(d=>{if(d<dkey(new Date(Date.now()-40*864e5)))delete td[d]});store('td',td)}return td[k]}
+function tdTog(g,key){const o=TD();o[g][key]=o[g][key]?0:1;store('td',td);renderToday()}
+function tdW(d){const o=TD();o.w=Math.max(0,Math.min(20,(o.w||0)+d));store('td',td);renderToday()}
+function tdTask(id){doneT(id)}
+function renderToday(){const el=$('todayPage');if(!el)return;const o=TD(),tk=todayK(),n=new Date(),t=todayTimes(),nx=typeof nextPrayer==='function'?nextPrayer():null;
+  let tot=0,dn=0;const row=(on,label,tm,fn,cls)=>{tot++;if(on)dn++;return `<div class="tdrow ${on?'done':''} ${cls||''}" onclick="${fn}"><div class="ck">${on?'✔':''}</div><div class="nm">${label}</div>${tm?`<div class="tm">${tm}</div>`:''}</div>`};
+  const ps=Object.keys(NAMES).map(p=>row(o.p[p],'صلاة '+NAMES[p],t?fmt12(t[p]):'—',`tdTog('p','${p}')`,nx&&nx.n===p&&nx.at.toDateString()===n.toDateString()?'nx':'')).join('');
+  const L=tasks.filter(dueToday).sort((a,b)=>a.time.localeCompare(b.time));
+  const st=L.length?L.map(x=>row(x.done[tk],esc(x.title)+(x.dur?' <span class="mut">· '+x.dur+'</span>':''),x.nt?'':fmt12(x.time),`tdTask(${x.id})`)).join(''):'<div class="mut" style="padding:8px">مفيش مذاكرة النهارده 🎉</div>';
+  const ml=[['b','🍳 الفطار'],['l','🍲 الغدا'],['d','🥗 العشا']].map(([k,l])=>row(o.m[k],l,'',`tdTog('m','${k}')`)).join('');
+  const w=o.w||0;if(w>=8)dn++;tot++;
+  const xs=[['q','📖 ورد القرآن'],['s','😴 نمت بدري إمبارح'],['e','🏃 رياضة أو مشي']].map(([k,l])=>row(o.x[k],l,'',`tdTog('x','${k}')`)).join('');
+  const dl=exam?Math.ceil((new Date(exam+'T00:00:00')-n)/864e5):null;const fm=(log[tk]||0);
+  const pct=tot?Math.round(dn/tot*100):0;
+  el.innerHTML=`<div class="card"><div class="tdh"><div><div class="mut">يا مصطفى 👋</div><b>${DN[n.getDay()]} ${n.getDate()}/${n.getMonth()+1}</b><div class="mut">${t&&t.hijri?t.hijri:''}</div></div><div style="text-align:center"><b style="color:var(--c2);font-size:30px">${pct}%</b><div class="mut">${dn} من ${tot}</div></div></div><div class="tdbar"><i style="width:${pct}%"></i></div>
+  ${dl!==null&&dl>0?`<div class="mut">🎯 باقي ${dl} يوم على الامتحان · ⏱ ${fm} دقيقة تركيز النهارده</div>`:`<div class="mut">⏱ ${fm} دقيقة تركيز النهارده</div>`}</div>
+  <div class="tds">🕌 الصلوات</div>${ps}<div class="tds">📚 المذاكرة</div>${st}<div class="tds">🍽️ الأكل</div>${ml}
+  <div class="tds">💧 المياه · ${w} من 8 كوباية</div><div class="gls">${Array.from({length:8},(_,i)=>`<div class="${i<w?'f':''}">💧</div>`).join('')}</div><div class="wbtn"><button class="ghost" onclick="tdW(-1)">−</button><button class="cy" onclick="tdW(1)">＋ شربت كوباية</button></div>
+  <div class="tds">✨ حاجات صغيرة</div>${xs}`}
 // ---------- init
 $('topicTxt').textContent=topic;ntfyUi();renderStats();drawFocus();notifState();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer().then(syncPush);tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);setInterval(syncPush,3600e3);
 applyControl();setInterval(applyControl,300e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyControl()});
