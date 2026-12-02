@@ -1,1 +1,1 @@
-{"ops":[]}
+{"ops":[{"id":"d2-clear","op":"deleteTask","match":"*"},{"id":"d2-geo","op":"addTask","title":"جغرافيا: استمع للدرس وحل عليه (ساعة ونص)","time":"10:00","rep":"once","date":"2026-12-02"},{"id":"d2-his","op":"addTask","title":"تاريخ: استمع للدرس وحل عليه (ساعة ونص)","time":"12:30","rep":"once","date":"2026-12-02"},{"id":"d2-eng","op":"addTask","title":"إنجليزي: حل الوحدة واستمع لها (ساعة ونص)","time":"15:15","rep":"once","date":"2026-12-02"}]}
