@@ -62,6 +62,13 @@ nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
 .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.3);border-top-color:var(--c2);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle}
 @keyframes sp{to{transform:rotate(360deg)}}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0c1230;border:1px solid var(--c2);padding:12px 18px;border-radius:14px;z-index:9;display:none;max-width:90%;text-align:center}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 12px}
+.wk button{padding:8px 0;font-size:11px;line-height:1.5;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--bd);box-shadow:none;color:#cfeaff}
+.wk button b{display:block;font-size:15px;color:var(--c2)}
+.wk button.on{background:linear-gradient(135deg,var(--c1),var(--c3));border-color:transparent;color:#fff}
+.wk button.on b{color:#fff}
+.wk button.td{outline:1px solid var(--c2)}
+.wkh{display:flex;justify-content:space-between;align-items:center;margin:6px 2px;font-size:16px}
 </style>
 </head>
 <body>
@@ -130,6 +137,7 @@ nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
 </section>
 
 <section class="tab" id="t-sch">
+  <div class="card" id="weekCard"><h2>📆 جدول الأسبوع</h2><div class="wk" id="wkTabs"></div><div id="wkList"></div></div>
   <div class="card"><h2>🧠 قول لي عليك إيه وأنا أظبطه</h2>
     <textarea id="aiPlan" placeholder="اكتب بكلامك: النهارده عندي حصة فيزياء 4 العصر، ومراجعة تاريخ، وعايز أمارس رياضة 7 المغرب..."></textarea>
     <button onclick="aiSchedule()" style="width:100%">رتّب يومي</button>
@@ -243,17 +251,25 @@ function tick(){
   const t=todayTimes();
   if(t)for(const n of Object.keys(NAMES)){if(pOn[n]&&t[n]===hm&&!fired[tk+n]){fired[tk+n]=1;store('fired',fired);
     const msg=n==='Fajr'?`يا مصطفى قوم قوم صلي الفجر. بعدها ${pTask}`:`يا مصطفى، حان وقت صلاة ${NAMES[n]}. قوم صلي. ${pTask}`;alertNow('🕌 صلاة '+NAMES[n],pTask,msg)}}
-  tasks.forEach(x=>{if(x.time===hm&&!x.done[tk]&&!fired[tk+'t'+x.id]&&(x.rep==='daily'||x.date===tk)){fired[tk+'t'+x.id]=1;store('fired',fired);alertNow('⏰ '+x.title,'الساعة '+fmt12(x.time),`يا مصطفى، عليك دلوقتي ${x.title}. ما تنساش`)}});
+  tasks.forEach(x=>{if(x.time===hm&&!x.done[tk]&&!fired[tk+'t'+x.id]&&dueOn(x,tk)&&!x.nt){fired[tk+'t'+x.id]=1;store('fired',fired);alertNow('⏰ '+x.title,'الساعة '+fmt12(x.time),`يا مصطفى، عليك دلوقتي ${x.title}. ما تنساش`)}});
 }
 // ---------- tasks
-function dueToday(x){return x.rep==='daily'||x.date===todayK()}
+const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],SH=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],ORD=[6,0,1,2,3,4,5];let wkSel=new Date().getDay();
+const dowOf=k=>new Date(k+'T12:00:00').getDay();const dueOn=(x,k)=>x.rep==='daily'||x.date===k||(x.rep==='weekly'&&x.dow===dowOf(k));
+const nextDate=w=>{const d=new Date();while(d.getDay()!==w)d.setDate(d.getDate()+1);return dkey(d)};
+const onDow=(x,d)=>x.rep==='daily'||(x.rep==='weekly'&&x.dow===d);
+function renderWeek(){const t=new Date().getDay();
+  $('wkTabs').innerHTML=ORD.map(d=>`<button class="${d===wkSel?'on':''} ${d===t?'td':''}" onclick="wkSel=${d};renderWeek()">${SH[d]}<b>${tasks.filter(x=>onDow(x,d)).length}</b></button>`).join('');
+  const L=tasks.filter(x=>onDow(x,wkSel)).sort((a,b)=>a.time.localeCompare(b.time));
+  $('wkList').innerHTML=`<div class="wkh"><b>${DN[wkSel]}${wkSel===t?' · النهارده':''}</b><span class="mut">${L.length} مهام</span></div>`+(L.length?L.map((x,i)=>`<div class="item"><div class="t">${x.nt?(i+1):fmt12(x.time)}</div><div class="x">${esc(x.title)}${x.dur?' <span class="mut">· '+x.dur+'</span>':''}</div><button onclick="delT(${x.id})">🗑</button></div>`).join(''):'<div class="mut">يوم فاضي</div>')}
+function dueToday(x){return dueOn(x,todayK())}
 function renderTasks(){
   const tk=todayK();const list=tasks.filter(dueToday).sort((a,b)=>a.time.localeCompare(b.time));
-  const row=x=>`<div class="item ${x.done[tk]?'done':''}"><div class="t">${fmt12(x.time)}</div><div class="x">${esc(x.title)}${x.rep==='daily'?' <span class="mut">· كل يوم</span>':''}</div><button onclick="doneT(${x.id})">${x.done[tk]?'↩':'✔'}</button><button onclick="delT(${x.id})">🗑</button></div>`;
+  const row=x=>`<div class="item ${x.done[tk]?'done':''}"><div class="t">${x.nt?'•':fmt12(x.time)}</div><div class="x">${esc(x.title)}${x.dur?' <span class="mut">· '+x.dur+'</span>':''}${x.rep==='daily'?' <span class="mut">· كل يوم</span>':x.rep==='weekly'?' <span class="mut">· كل '+DN[x.dow]+'</span>':''}</div><button onclick="doneT(${x.id})">${x.done[tk]?'↩':'✔'}</button><button onclick="delT(${x.id})">🗑</button></div>`;
   $('schList').innerHTML=list.length?list.map(row).join(''):'<div class="mut">مفيش مهام لسه</div>';
   const d=list.filter(x=>!x.daily);
   $('todayList').innerHTML=d.length?d.map(row).join(''):'<div class="mut">مفيش مهام النهارده، ضيفها من تبويب الجدول</div>';
-  $('dailyHome').innerHTML=list.filter(x=>x.daily).map(row).join('')||'<div class="mut">—</div>';
+  renderWeek();$('dailyHome').innerHTML=list.filter(x=>x.daily).map(row).join('')||'<div class="mut">—</div>';
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function saveT(){store('tasks',tasks);renderTasks();renderStats();syncPush()}
@@ -295,17 +311,17 @@ function ev(uid,title,k,hm,rrule,mins){
   const [h,m]=hm.split(':').map(Number),e=pad(Math.floor((h*60+m+mins)/60)%24)+':'+pad((h*60+m+mins)%60);
   return ['BEGIN:VEVENT','UID:'+uid+'@mostafa-study','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+stamp(k,hm),'DTEND:'+stamp(k,e),rrule?'RRULE:'+rrule:'','SUMMARY:'+title,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT0S','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')}
 const cal=b=>'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//mostafa-study//AR//\r\n'+b.join('\r\n')+'\r\nEND:VCALENDAR';
-function exportTasks(){const k=todayK();const b=tasks.map(x=>ev('t'+Math.floor(x.id),x.title,x.rep==='daily'?k:x.date,x.time,x.rep==='daily'?'FREQ=DAILY':'',20));if(!b.length)return toast('مفيش مهام');dl('study-tasks.ics',cal(b));showHow()}
+function exportTasks(){const k=todayK();const b=tasks.filter(x=>!x.nt).map(x=>ev('t'+Math.floor(x.id),x.title,x.rep==='daily'?k:x.date,x.time,x.rep==='daily'?'FREQ=DAILY':x.rep==='weekly'?'FREQ=WEEKLY':'',20));if(!b.length)return toast('مفيش مهام');dl('study-tasks.ics',cal(b));showHow()}
 function exportPrayers(){const b=[];Object.keys(days).sort().filter(k=>k>=todayK()).slice(0,30).forEach(k=>{Object.keys(NAMES).forEach(n=>{if(pOn[n])b.push(ev('p'+k+n,'🕌 صلاة '+NAMES[n]+' - يا مصطفى قوم صلي',k,days[k][n],'',15))})});if(!b.length)return toast('استنى المواقيت تتحمل');dl('prayers.ics',cal(b));showHow()}
 
 // ---------- chat
 let chat=ld('chat',[]);let lastBatch=[];
 function renderChat(){const b=$('chatBox');if(!chat.length)chat=[{r:'bot',t:'أهلا يا مصطفى 👋 قولي عليك إيه النهارده (مذاكرة، حصص، أي حاجة) وأنا أرتبلك يومك وأفكرك في وقتها. مثال: "عندي فيزياء ساعتين وتاريخ ساعة وعايز ألعب كورة 6"'}];
   b.innerHTML=chat.map(m=>`<div class="bub ${m.r==='me'?'me':'bot'}">${esc(m.t)}${m.ids?`<br><button class="cy" onclick="exportIds(${JSON.stringify(m.ids)})">🔔 ثبّت التنبيهات في تقويم الموبايل</button>`:''}</div>`).join('');b.scrollTop=b.scrollHeight}
-function exportIds(ids){const k=todayK();const b=tasks.filter(x=>ids.includes(x.id)).map(x=>ev('t'+Math.floor(x.id),'يا مصطفى عليك دلوقتي: '+x.title,x.rep==='daily'?k:x.date,x.time,x.rep==='daily'?'FREQ=DAILY':'',20));if(!b.length)return;dl('study-reminders.ics',cal(b));showHow()}
+function exportIds(ids){const k=todayK();const b=tasks.filter(x=>ids.includes(x.id)).map(x=>ev('t'+Math.floor(x.id),'يا مصطفى عليك دلوقتي: '+x.title,x.rep==='daily'?k:x.date,x.time,x.rep==='daily'?'FREQ=DAILY':x.rep==='weekly'?'FREQ=WEEKLY':'',20));if(!b.length)return;dl('study-reminders.ics',cal(b));showHow()}
 async function sendChat(){
   const v=$('chatIn').value.trim();if(!v)return;$('chatIn').value='';chat.push({r:'me',t:v});renderChat();
-  const now=new Date();const cur=tasks.filter(dueToday).map(x=>fmt12(x.time)+' '+x.title).join('; ')||'لا يوجد';
+  const now=new Date();const cur=tasks.filter(dueToday).map(x=>(x.nt?'':fmt12(x.time)+' ')+x.title).join('; ')||'لا يوجد';
   chat.push({r:'bot',t:'...'});renderChat();
   try{const out=await ai(`أنت مساعد مذاكرة لطالب مصري اسمه مصطفى في الثانوية العامة. تكلم بالعامية المصرية بدفء واختصار. الوقت الآن ${pad(now.getHours())}:${pad(now.getMinutes())} وتاريخ اليوم ${todayK()}. مهام اليوم الحالية: ${cur}. لو ذكر مصطفى أشياء عليه فعلها، رتبها في جدول معقول بدون تعارض مع المهام الحالية، مع فواصل راحة وصلاة. اكتب ردا قصيرا يشرح الجدول، اكتب الأوقات في ردك بنظام 12 ساعة مع ص أو م (مثل 4:30 م) وليس 24 ساعة. ثم في آخر الرد اكتب سطرا واحدا بالشكل: TASKS=[{"title":"...","time":"HH:MM"}] بتوقيت 24 ساعة. إذا لم يكن هناك مهام جديدة لا تكتب السطر. لا تخترع معلومات دراسية.`,v);
     const m=out.match(/TASKS=(\[[\s\S]*?\])\s*$/m);let ids=[];let txt=out.replace(/TASKS=[\s\S]*$/,'').replace(/[*#]+/g,'').trim();
@@ -333,9 +349,9 @@ async function syncPush2(){
   const now=new Date(),lim=now.getTime()+70*3600e3;let sent=0;
   const jobs=[];
   for(let i=0;i<3;i++){const dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),k=dkey(dd),pt=days[k];
-    tasks.forEach(x=>{if(x.rep==='daily'||x.date===k)jobs.push({key:`t|${Math.floor(x.id)}|${k}|${x.time}|${x.title}`,at:whenAt(k,x.time),title:'يا مصطفى ⏰',message:'عليك دلوقتي: '+x.title+' ('+fmt12(x.time)+')',tags:['alarm_clock']})});
+    tasks.forEach(x=>{if(dueOn(x,k)&&!x.nt)jobs.push({key:`t|${Math.floor(x.id)}|${k}|${x.time}|${x.title}`,at:whenAt(k,x.time),title:'يا مصطفى ⏰',message:'عليك دلوقتي: '+x.title+' ('+fmt12(x.time)+')',tags:['alarm_clock']})});
     if(pt)Object.keys(NAMES).forEach(n=>{if(pOn[n])jobs.push({key:`p|${k}|${n}`,at:whenAt(k,pt[n]),title:'🕌 صلاة '+NAMES[n],message:n==='Fajr'?'يا مصطفى قوم قوم صلي الفجر. '+pTask:'يا مصطفى، وقت صلاة '+NAMES[n]+'. قوم صلي. '+pTask,tags:['mosque'],priority:5})});
-    const bt=whenAt(k,'07:30');const names=tasks.filter(x=>x.rep==='daily'||x.date===k).sort((a,b)=>a.time.localeCompare(b.time)).map(x=>fmt12(x.time)+' '+x.title).slice(0,6);
+    const bt=whenAt(k,'07:30');const names=tasks.filter(x=>dueOn(x,k)).sort((a,b)=>a.time.localeCompare(b.time)).map(x=>(x.nt?'':fmt12(x.time)+' ')+x.title).slice(0,6);
     jobs.push({key:`b|${k}`,at:bt,title:'☀️ صباح الخير يا مصطفى',message:names.length?'النهارده عليك:\n'+names.join('\n'):'افتح التطبيق وشوف عليك إيه النهارده. ركّز وربنا يوفقك 💪',tags:['sunrise']})}
   for(const j of jobs){const ms=j.at-now;if(ms<15000||j.at.getTime()>lim||pushed[j.key])continue;
     const ok=await push({title:j.title,message:j.message,tags:j.tags,priority:j.priority||4,delay:Math.round(ms/1000)+'s'});if(ok){pushed[j.key]=1;sent++}}
@@ -409,7 +425,7 @@ async function applyControl(manual){
     let nT=0,dT=0,nE=0,dE=0;
     ops.forEach(o=>{
       const m=x=>o.match==='*'||(o.match&&String(x).includes(o.match));
-      if(o.op==='addTask'&&o.title){tasks.push({id:hid(o.id)+0.5,title:o.title,time:/^\d{1,2}:\d{2}$/.test(o.time||'')?o.time.padStart(5,'0'):'17:00',rep:o.rep==='daily'?'daily':'once',date:o.date||todayK(),done:{},ctl:o.id});nT++}
+      if(o.op==='addTask'&&o.title){tasks.push({id:hid(o.id)+0.5,title:o.title,time:/^\d{1,2}:\d{2}$/.test(o.time||'')?o.time.padStart(5,'0'):'17:00',rep:o.dow!=null?'weekly':o.rep==='daily'?'daily':'once',dow:o.dow,date:o.dow!=null?nextDate(o.dow):(o.date||todayK()),done:{},nt:o.notime?1:0,dur:o.dur,ctl:o.id});nT++}
       else if(o.op==='deleteTask'){const b=tasks.length;tasks=tasks.filter(x=>!m(x.title));dT+=b-tasks.length}
       else if(o.op==='addMistake'&&o.sub&&o.q){if(!subjects.includes(o.sub))subjects.push(o.sub);errs.push({sub:o.sub,q:o.q,a:o.a||'',at:Date.now()+nE});nE++}
       else if(o.op==='deleteMistake'){const b=errs.length;errs=errs.filter(e=>!((!o.sub||e.sub===o.sub)&&(o.match==='*'||m(e.q)||m(e.a))));dE+=b-errs.length}
