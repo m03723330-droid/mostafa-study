@@ -398,8 +398,32 @@ function addErr(){const q=$('eQ').value.trim();if(!curSub||!q)return toast('اك
 function delE(at){errs=errs.filter(e=>e.at!==at);store('errs',errs);renderErr()}
 function randErr(){const l=errs.filter(e=>e.sub===curSub);if(!l.length){$('randBox').innerHTML='<div class="mut">مفيش أخطاء لسه</div>';return}const e=l[Math.floor(Math.random()*l.length)];$('randBox').innerHTML=`<div class="item" style="display:block"><div style="margin:6px 0;white-space:pre-wrap">${esc(e.q)}</div><button class="ghost" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">اكشف الإجابة</button><div style="display:none;color:var(--c2);white-space:pre-wrap">${esc(e.a||'مفيش إجابة مسجلة')}</div></div>`}
 
+// ---------- remote control (control.json in the repo)
+let ctlDone=ld('ctlDone',[]);
+const hid=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1000000007;return h};
+async function applyControl(manual){
+  try{
+    const r=await fetch('control.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const c=await r.json();const ops=(c.ops||[]).filter(o=>o.id&&!ctlDone.includes(o.id));
+    if(!ops.length){if(manual)toast('مفيش تحديثات جديدة');return}
+    let nT=0,dT=0,nE=0,dE=0;
+    ops.forEach(o=>{
+      const m=x=>o.match==='*'||(o.match&&String(x).includes(o.match));
+      if(o.op==='addTask'&&o.title){tasks.push({id:hid(o.id)+0.5,title:o.title,time:/^\d{1,2}:\d{2}$/.test(o.time||'')?o.time.padStart(5,'0'):'17:00',rep:o.rep==='daily'?'daily':'once',date:o.date||todayK(),done:{},ctl:o.id});nT++}
+      else if(o.op==='deleteTask'){const b=tasks.length;tasks=tasks.filter(x=>!m(x.title));dT+=b-tasks.length}
+      else if(o.op==='addMistake'&&o.sub&&o.q){if(!subjects.includes(o.sub))subjects.push(o.sub);errs.push({sub:o.sub,q:o.q,a:o.a||'',at:Date.now()+nE});nE++}
+      else if(o.op==='deleteMistake'){const b=errs.length;errs=errs.filter(e=>!((!o.sub||e.sub===o.sub)&&(o.match==='*'||m(e.q)||m(e.a))));dE+=b-errs.length}
+      else if(o.op==='addSubject'&&o.sub&&!subjects.includes(o.sub))subjects.push(o.sub);
+      else if(o.op==='deleteSubject'&&o.sub){subjects=subjects.filter(x=>x!==o.sub);errs=errs.filter(e=>e.sub!==o.sub)}
+      ctlDone.push(o.id)});
+    store('ctlDone',ctlDone);store('tasks',tasks);store('errs',errs);store('subjects',subjects);
+    renderTasks();renderErr();renderStats();syncPush();
+    toast('اتحدّث من المساعد: +'+nT+' مهمة، -'+dT+' مهمة'+(nE||dE?'، أخطاء +'+nE+' -'+dE:''));
+  }catch(e){}
+}
 // ---------- init
 $('topicTxt').textContent=topic;renderStats();drawFocus();notifState();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer().then(syncPush);tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);setInterval(syncPush,3600e3);
+applyControl();setInterval(applyControl,300e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyControl()});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
