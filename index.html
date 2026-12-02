@@ -21,7 +21,7 @@ main{padding:8px 14px 110px;max-width:640px;margin:auto}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 .card{border-top:2px solid rgba(226,185,138,.5);background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin:12px 0;backdrop-filter:blur(10px);box-shadow:0 0 24px rgba(0,0,0,.35)}
 .card h2{margin:0 0 10px;font-size:17px}
-.hero{background:linear-gradient(135deg,rgba(124,58,237,.55),rgba(226,185,138,.22));text-align:center;border-color:rgba(226,185,138,.45)}
+.hero{background:linear-gradient(135deg,rgba(138,82,51,.6),rgba(185,122,69,.3));text-align:center;border-color:rgba(226,185,138,.45)}
 .big{font-size:42px;font-family:Impact,"Arial Black",sans-serif;font-weight:800;letter-spacing:1px;text-shadow:0 0 18px var(--c2)}
 .mut{color:var(--mut);font-size:13px}
 input,textarea,select{width:100%;background:rgba(0,0,0,.45);border:1px solid var(--bd);color:var(--tx);border-radius:14px;padding:12px;font:inherit;margin:5px 0;outline:none}
@@ -227,8 +227,11 @@ function doneT(id){const x=tasks.find(a=>a.id==id);const k=todayK();x.done[k]=!x
 function delT(id){tasks=tasks.filter(a=>a.id!=id);saveT()}
 // ---------- AI
 async function ai(system,user){
-  const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'system',content:system},{role:'user',content:user}]})});
-  if(!r.ok)throw new Error('http '+r.status);const j=await r.json();return j.choices[0].message.content}
+  let err;for(let i=0;i<4;i++){
+    try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'system',content:system},{role:'user',content:user}]})});
+      if(r.ok){const j=await r.json();const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(c)return c}err=new Error('http '+r.status)}catch(e){err=e}
+    await new Promise(r=>setTimeout(r,3500*(i+1)))}
+  throw err}
 const MODES=['ملخص نقاط','شرح مبسط','أسئلة مراجعة','أهم القوانين/التواريخ'];
 $('sMode').innerHTML=MODES.map((m,i)=>`<div class="chip ${i?'':'on'}" onclick="sMode='${m}';[...$('sMode').children].forEach(c=>c.classList.toggle('on',c.textContent==='${m}'))">${m}</div>`).join('');
 async function makeSummary(){
