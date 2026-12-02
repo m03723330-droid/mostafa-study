@@ -361,6 +361,7 @@ let syncing=false,syncAgain=0;
 async function syncPush(){
   if(syncing){syncAgain=1;return}syncing=true;try{await syncPush2()}finally{syncing=false;if(syncAgain){syncAgain=0;syncPush()}}}
 async function syncPush2(){
+  if(ld('pushedTopic','')!==topic){pushed={};store('pushedTopic',topic)}
   const now=new Date(),lim=now.getTime()+70*3600e3;let sent=0;
   const jobs=[];
   for(let i=0;i<3;i++){const dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),k=dkey(dd),pt=days[k];
@@ -369,8 +370,7 @@ async function syncPush2(){
     if(pt)Object.keys(NAMES).forEach(n=>{if(pOn[n])jobs.push({key:`p|${k}|${n}`,at:whenAt(k,pt[n]),title:'🕌 صلاة '+NAMES[n],message:n==='Fajr'?'يا مصطفى قوم قوم صلي الفجر. '+pTask:'يا مصطفى، وقت صلاة '+NAMES[n]+'. قوم صلي. '+pTask,tags:['mosque'],priority:5})});
     const bt=whenAt(k,'07:30');const names=tasks.filter(x=>dueOn(x,k)).sort((a,b)=>a.time.localeCompare(b.time)).map(x=>(x.nt?'':fmt12(x.time)+' ')+x.title).slice(0,6);
     jobs.push({key:`b|${k}`,at:bt,title:'☀️ صباح الخير يا مصطفى',message:names.length?'النهارده عليك:\n'+names.join('\n'):'افتح التطبيق وشوف عليك إيه النهارده. ركّز وربنا يوفقك 💪',tags:['sunrise']})}
-  for(const j of jobs){const ms=j.at-now;if(ms<15000||j.at.getTime()>lim||pushed[j.key])continue;
-    const ok=await push({title:j.title,message:j.message,tags:j.tags,priority:j.priority||4,delay:Math.round(ms/1000)+'s'});if(ok){pushed[j.key]=1;sent++}}
+  await Promise.all(jobs.map(async j=>{const ms=j.at-now;if(ms<15000||j.at.getTime()>lim||pushed[j.key])return;pushed[j.key]=1;const ok=await push({title:j.title,message:j.message,tags:j.tags,priority:j.priority||4,delay:Math.round(ms/1000)+'s'});if(ok)sent++;else delete pushed[j.key]}));
   const keep={};Object.keys(pushed).forEach(k=>{const m=k.match(/\d{4}-\d\d-\d\d/);if(!m||m[0]>=dkey(new Date(Date.now()-864e5)))keep[k]=1});pushed=keep;store('pushed',pushed);
   const ps=$('pushState');if(ps)ps.textContent='جدولت '+Object.keys(pushed).length+' تنبيه للـ3 أيام الجاية'+(sent?' (جديد: '+sent+')':'')+'. افتح التطبيق كل يوم يجدد نفسه.';
 }
