@@ -104,8 +104,11 @@ nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
 <div class="card"><div class="mut" id="quote"></div></div>
   <div class="card"><h2>📲 تنبيهات حقيقية حتى والتطبيق مقفول</h2>
     <div class="mut" id="pushState"></div>
-    <div class="warn" style="margin-top:8px">خطوة واحدة مرة واحدة بس: نزّل تطبيق <b>ntfy</b> المجاني من متجر جوجل بلاي، وبعدين دوس الزرار تحت وهيشترك لوحده. بعدها التنبيهات تيجي بصوت زي الواتساب من غير ما تفتح التطبيق.</div>
-    <div class="row" style="margin-top:8px"><button class="cy" onclick="openNtfy()">1) افتح ntfy واشترك</button><button onclick="testPush()">2) جرّب إشعار</button></div>
+    <div class="warn" style="margin-top:8px">① نزّل تطبيق <b>ntfy</b> (مجاني) من جوجل بلاي مرة واحدة. ② ارجع هنا ودوس الزرار الكبير: هيشتبك لوحده ويبعتلك إشعار تجربة.</div>
+    <button class="cy" style="width:100%;margin-top:8px;font-size:17px" onclick="startNtfy()">🔔 فعّل التنبيهات</button>
+    <div id="ntfyAsk" class="warn" style="display:none;margin-top:8px"><b>وصلك إشعار على موبايلك دلوقتي؟</b><div class="row" style="margin-top:8px"><button onclick="ntfyAns(1)">✅ أيوه وصلني</button><button onclick="ntfyAns(0)">❌ لأ</button></div></div>
+    <div class="mut" id="ntfyHelp" style="margin-top:8px"></div>
+    <div class="mut" style="margin-top:8px">لسه معندكش ntfy؟ <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" style="color:var(--c2)">نزّله من هنا</a> وارجع دوس الزرار.</div>
     <div class="mut" style="margin-top:8px">اسم قناتك (سرّي): <span id="topicTxt" style="direction:ltr;display:inline-block"></span></div>
     <div class="mut" style="margin-top:6px">المتصفح كمان: <span id="notifState"></span></div>
     <div class="row" style="margin-top:6px"><button class="ghost" onclick="enableNotif()">فعّل تنبيهات المتصفح</button><button class="ghost" onclick="testAlert()">جرّب صوت</button></div>
@@ -339,7 +342,12 @@ d.innerHTML='<div class="card" style="max-width:420px"><h2>تمام، الملف
 let topic=ld('topic',null);if(!topic){const a=new Uint8Array(9);crypto.getRandomValues(a);topic='mostafa-'+[...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,14);store('topic',topic)}
 let pushed=ld('pushed',{});
 async function push(o){try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({topic,priority:4,click:location.href.split('#')[0],tags:['bell']},o))});return r.ok}catch(e){return false}}
-function openNtfy(){location.href='ntfy://ntfy.sh/'+topic+'?display=Mostafa';setTimeout(()=>{if(!document.hidden)window.open('https://play.google.com/store/apps/details?id=io.heckel.ntfy','_blank')},1500)}
+let ntfyPend=0;
+function openNtfy(){location.href='ntfy://ntfy.sh/'+topic+'?display=Mostafa'}
+function startNtfy(){ntfyPend=Date.now();$('ntfyAsk').style.display='none';openNtfy();setTimeout(()=>{if(!document.hidden){ntfyPend=0;toast('تطبيق ntfy مش متسطب. نزّله من اللينك تحت وارجع دوس تاني')}},2500)}
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&ntfyPend&&Date.now()-ntfyPend<900000){ntfyPend=0;toast('بجرب أبعتلك إشعار...');await new Promise(r=>setTimeout(r,2500));await testPush();$('ntfyAsk').style.display='block'}});
+function ntfyAns(y){$('ntfyAsk').style.display='none';store('ntfyOk',y?1:0);ntfyUi()}
+function ntfyUi(){const ok=ld('ntfyOk',null);$('ntfyHelp').innerHTML=ok===1?'✅ التنبيهات شغالة. افتح التطبيق كل يومين تقريبًا عشان يجدد جدول الإشعارات.':ok===0?'❌ جرّب كده: افتح تطبيق ntfy وتأكد إن في قناة اسمها <b>Mostafa</b>، ومن إعدادات الموبايل سيب إشعارات ntfy شغالة وخلّي البطارية "بدون قيود" للتطبيق. بعدين دوس زرار التفعيل تاني.':''}
 async function testPush(){const ok=await push({title:'يا مصطفى 👋',message:'ده إشعار تجريبي. لو وصلك على الموبايل يبقى كله تمام ✅',priority:5});toast(ok?'بعتّلك إشعار، شوفه على الموبايل':'معرفتش أبعت، اتأكد من النت')}
 function whenAt(k,hm){const[y,m,d]=k.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return new Date(y,m-1,d,h,mi,0)}
 let syncing=false;
@@ -438,7 +446,7 @@ async function applyControl(manual){
   }catch(e){}
 }
 // ---------- init
-$('topicTxt').textContent=topic;renderStats();drawFocus();notifState();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer().then(syncPush);tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);setInterval(syncPush,3600e3);
+$('topicTxt').textContent=topic;ntfyUi();renderStats();drawFocus();notifState();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer().then(syncPush);tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);setInterval(syncPush,3600e3);
 applyControl();setInterval(applyControl,300e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyControl()});
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
