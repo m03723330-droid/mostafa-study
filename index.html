@@ -346,7 +346,7 @@ renderChat();
 function showHow(){let d=document.getElementById('howBox');if(!d){d=document.createElement('div');d.id='howBox';d.style.cssText='position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:18px';document.body.appendChild(d)}
 d.innerHTML='<div class="card" style="max-width:420px"><h2>تمام، الملف نزل 👇</h2><div style="line-height:2">1) افتح الملف: دوس على إشعار التحميل اللي فوق، أو افتح تطبيق <b>الملفات</b> ثم <b>التنزيلات</b>.<br>2) هيفتحلك التقويم: دوس <b>حفظ / إضافة</b>.<br>وخلاص، التليفون هيرن في كل ميعاد.</div><div class="mut" style="margin-top:8px">لو مفتحش، اختار "تقويم جوجل" من القائمة.</div><button style="width:100%;margin-top:10px" onclick="document.getElementById(\'howBox\').remove()">فهمت</button></div>'}
 // ---------- ntfy push (free, works with app closed)
-let topic=ld('topic',null);if(!topic){const a=new Uint8Array(9);crypto.getRandomValues(a);topic='mostafa-'+[...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,14);store('topic',topic)}
+let topic='mostafa-207cd04fb0869850';store('topic',topic);
 let pushed=ld('pushed',{});
 async function push(o){try{const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({topic,priority:4,click:location.href.split('#')[0],tags:['bell']},o))});return r.ok}catch(e){return false}}
 let ntfyPend=0;
