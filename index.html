@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17120e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>مذاكرة مصطفى</title>
+<style>
+:root{--bg:#17120e;--c1:#8a5233;--c2:#e2b98a;--c3:#b97a45;--card:rgba(48,38,30,.68);--bd:rgba(226,185,138,.25);--tx:#f3e9dc;--mut:#bba58e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 480px at 70% -5%,rgba(190,150,110,.45),transparent),radial-gradient(500px 420px at 0% 60%,rgba(96,120,84,.30),transparent),radial-gradient(600px 400px at 100% 100%,rgba(138,82,51,.4),transparent),linear-gradient(#211a14,#120e0b);animation:bg 14s ease-in-out infinite alternate}
+@keyframes bg{to{filter:hue-rotate(40deg) brightness(1.15)}}
+header{padding:18px 16px 6px;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:26px;font-family:Impact,"Arial Black",system-ui,sans-serif;letter-spacing:1px;color:#f4ecdf;text-shadow:0 2px 0 #000,0 0 18px rgba(226,185,138,.55)}
+header small{color:var(--mut);display:block}
+main{padding:8px 14px 110px;max-width:640px;margin:auto}
+.tab{display:none;animation:in .35s ease}.tab.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.card{border-top:2px solid rgba(226,185,138,.5);background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin:12px 0;backdrop-filter:blur(10px);box-shadow:0 0 24px rgba(0,0,0,.35)}
+.card h2{margin:0 0 10px;font-size:17px}
+.hero{background:linear-gradient(135deg,rgba(124,58,237,.55),rgba(226,185,138,.22));text-align:center;border-color:rgba(226,185,138,.45)}
+.big{font-size:42px;font-family:Impact,"Arial Black",sans-serif;font-weight:800;letter-spacing:1px;text-shadow:0 0 18px var(--c2)}
+.mut{color:var(--mut);font-size:13px}
+input,textarea,select{width:100%;background:rgba(0,0,0,.45);border:1px solid var(--bd);color:var(--tx);border-radius:14px;padding:12px;font:inherit;margin:5px 0;outline:none}
+input:focus,textarea:focus{border-color:var(--c2);box-shadow:0 0 0 2px rgba(226,185,138,.22)}
+textarea{min-height:90px;resize:vertical}
+button{font:inherit;border:0;border-radius:14px;padding:12px 16px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c3));font-weight:700;box-shadow:0 4px 18px rgba(138,82,51,.5);cursor:pointer}
+button:active{transform:scale(.97)}
+button.ghost{background:rgba(255,255,255,.1);box-shadow:none}
+button.cy{background:linear-gradient(135deg,#6f8a63,#a4b88f)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:rgba(0,0,0,.28);margin:7px 0;border:1px solid transparent}
+.item.done{opacity:.45;text-decoration:line-through}
+.item .t{font-weight:800;color:var(--c2);min-width:54px;direction:ltr}
+.item .x{flex:1}
+.item button{padding:6px 10px;flex:0;background:rgba(255,255,255,.1);box-shadow:none}
+.prayer{display:flex;justify-content:space-between;padding:11px 8px;border-bottom:1px solid var(--bd)}
+.prayer.next{color:var(--c2);font-weight:800;text-shadow:0 0 12px var(--c2)}
+.prayer .tm{direction:ltr}
+.bub{max-width:88%;padding:10px 13px;border-radius:16px;line-height:1.7;white-space:pre-wrap}.bub.me{align-self:flex-start;background:linear-gradient(135deg,var(--c1),var(--c3))}.bub.bot{align-self:flex-end;background:rgba(255,255,255,.1);border:1px solid var(--bd)}.bub button{margin-top:8px;padding:8px 12px;font-size:13px}
+.sum{white-space:pre-wrap;line-height:1.9;font-size:16px}
+.warn{background:rgba(255,200,60,.12);border:1px solid rgba(255,200,60,.4);border-radius:12px;padding:10px;font-size:13px;margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chip{padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid var(--bd);font-size:14px;cursor:pointer}
+.chip.on{background:linear-gradient(135deg,var(--c1),var(--c3));border-color:transparent}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(23,18,14,.93);backdrop-filter:blur(16px);border-top:1px solid var(--bd);z-index:5}
+nav button{background:none;box-shadow:none;color:var(--mut);padding:6px 8px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+nav button span{font-size:22px}
+nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.3);border-top-color:var(--c2);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#2d2118;border:1px solid var(--c2);padding:12px 18px;border-radius:14px;z-index:9;display:none;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<header><img src="me-avatar.jpg" alt="" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--c2);box-shadow:0 0 14px rgba(226,185,138,.5)"><div><h1>مذاكرة مصطفى</h1><small id="hello"></small></div></header>
+<main>
+
+<section class="tab on" id="t-chat">
+  <div class="card" style="padding:10px"><div id="chatBox" style="min-height:42vh;max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px"></div>
+    <div class="row" style="margin-top:8px;flex-wrap:nowrap"><textarea id="chatIn" style="min-height:48px;height:48px;margin:0" placeholder="كلمني زي ما بتكلمني على واتساب: النهارده عليا فيزياء 4 وتاريخ 7..."></textarea><button onclick="sendChat()" style="flex:0 0 auto">إرسال</button></div>
+  </div>
+</section>
+<section class="tab" id="t-home">
+  <div class="card hero" style="background:linear-gradient(0deg,rgba(23,18,14,.92) 25%,rgba(23,18,14,.35)),url(me.jpg) center 18%/cover;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end">
+    <div class="mut">الصلاة الجاية</div>
+    <div id="nextName" style="font-size:22px;font-weight:800">...</div>
+    <div class="big" id="nextCount">--:--:--</div>
+    <div class="mut" id="nextAt"></div>
+  </div>
+  <div class="card"><h2>🗓️ عليك النهارده</h2><div id="todayList"></div></div>
+  <div class="card"><h2>🕋 المهام اليومية</h2><div id="dailyHome"></div></div>
+  <div class="card"><div class="mut" id="quote"></div></div>
+  <div class="card"><h2>🔔 التنبيهات</h2>
+    <div class="mut" id="notifState"></div>
+    <div class="row" style="margin-top:8px"><button onclick="enableNotif()">فعّل التنبيهات</button><button class="ghost" onclick="testAlert()">جرّب تنبيه + صوت</button></div>
+    <div class="warn">مهم: التطبيق بينبهك ويتكلم وهو مفتوح (أو في الخلفية). عشان يصحيك الفجر والتليفون مقفول 100%، دوس "ضيف للتقويم" في تبويب الصلاة، وهيرن من تقويم الموبايل نفسه.</div>
+  </div>
+</section>
+
+<section class="tab" id="t-sum">
+  <div class="card"><h2>✨ ملخص درس بالذكاء الاصطناعي</h2>
+    <input id="sSub" placeholder="المادة (مثال: أحياء)">
+    <input id="sLes" placeholder="اسم الدرس (مثال: الانقسام الميوزي)">
+    <div class="chips" id="sMode"></div>
+    <button onclick="makeSummary()" style="width:100%;margin-top:6px">اعمل الملخص</button>
+  </div>
+  <div class="card" id="sOut" style="display:none"><h2 id="sTitle"></h2><div class="sum" id="sBody"></div>
+    <div class="row" style="margin-top:10px"><button class="cy" onclick="speak(document.getElementById('sBody').textContent)">🔊 اسمعه</button><button class="ghost" onclick="stopSpeak()">⏹ وقف</button><button class="ghost" onclick="copyS()">📋 نسخ</button></div>
+    <div class="warn">⚠️ الذكاء الاصطناعي ممكن يغلط. راجع أي معلومة مهمة مع كتاب المدرسة، خصوصا الأرقام والتواريخ والقوانين.</div>
+  </div>
+  <div class="card"><h2>📂 ملخصاتي المحفوظة</h2><div id="sList"></div></div>
+</section>
+
+<section class="tab" id="t-sch">
+  <div class="card"><h2>🧠 قول لي عليك إيه وأنا أظبطه</h2>
+    <textarea id="aiPlan" placeholder="اكتب بكلامك: النهارده عندي حصة فيزياء 4 العصر، ومراجعة تاريخ، وعايز أمارس رياضة 7 المغرب..."></textarea>
+    <button onclick="aiSchedule()" style="width:100%">رتّب يومي</button>
+  </div>
+  <div class="card"><h2>➕ مهمة جديدة</h2>
+    <input id="nTitle" placeholder="المهمة (مثال: مذاكرة كيمياء)">
+    <div class="row"><input id="nTime" type="time" value="17:00"><select id="nRep"><option value="once">مرة واحدة النهارده</option><option value="daily">كل يوم</option></select></div>
+    <button onclick="addTask()" style="width:100%">أضف</button>
+  </div>
+  <div class="card"><h2>📋 جدولي</h2><div id="schList"></div>
+    <button class="cy" style="width:100%;margin-top:8px" onclick="exportTasks()">📅 ضيف المهام للتقويم (تنبيه حتى والتطبيق مقفول)</button></div>
+</section>
+
+<section class="tab" id="t-err">
+  <div class="card"><h2>📓 دفتر الأخطاء</h2>
+    <input id="eSub" list="subs" placeholder="المادة (إحصاء، تاريخ، جغرافيا...)">
+    <datalist id="subs"><option>إحصاء</option><option>تاريخ</option><option>جغرافيا</option><option>أحياء</option><option>كيمياء</option><option>فيزياء</option><option>عربي</option><option>إنجليزي</option><option>فلسفة</option></datalist>
+    <textarea id="eQ" placeholder="الصق نص السؤال اللي غلطت فيه"></textarea>
+    <textarea id="eA" style="min-height:60px" placeholder="الإجابة الصح / ملاحظتك (اختياري)"></textarea>
+    <button onclick="addErr()" style="width:100%">احفظ الغلطة</button>
+  </div>
+  <div class="card"><h2>🔎 ليلة الامتحان</h2><div class="chips" id="eFilter"></div><div id="eList"></div></div>
+</section>
+
+<section class="tab" id="t-pray">
+  <div class="card hero"><div class="mut">القاهرة · الهيئة المصرية العامة للمساحة</div><div id="hijri" style="font-weight:800;margin:4px 0"></div></div>
+  <div class="card" id="pTimes"></div>
+  <div class="card"><h2>🕌 تنبيه الصلوات</h2><div class="chips" id="pToggle"></div>
+    <div class="mut">لما تقرب الصلاة هقولك: "يا مصطفى قوم صلي..." ومعاها مهمتك.</div>
+    <input id="pTask" placeholder="مهمة بعد الصلاة (مثال: اقرأ سورة الكهف)">
+    <button class="cy" style="width:100%;margin-top:6px" onclick="exportPrayers()">📅 ضيف مواقيت الصلاة للتقويم (30 يوم)</button>
+    <div class="mut" style="margin-top:6px">بعد ما تنزل الملف افتحه واختار تقويم جوجل. بيحط تنبيه عند كل صلاة.</div>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <button class="on" data-t="chat"><span>💬</span>كلمني</button>
+  <button data-t="home"><span>🏠</span>الرئيسية</button>
+  <button data-t="sum"><span>✨</span>ملخص</button>
+  <button data-t="sch"><span>🗓️</span>جدول</button>
+  <button data-t="err"><span>📓</span>أخطاء</button>
+  <button data-t="pray"><span>🕌</span>صلاة</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem('st_'+k))??d}catch(e){return d}};const store=(k,v)=>localStorage.setItem('st_'+k,JSON.stringify(v));
+const NAMES={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
+const QUOTES=['اللي بيتعب النهارده بيفرح يوم النتيجة 💪','نص ساعة مركزة أحسن من 3 ساعات موبايل','ابدأ بأصعب مادة وانت صاحي','ركّز يا مصطفى، حلمك قريب ✨','ربنا يوفقك، خطوة كمان وخلصنا'];
+let days=ld('prayerDays',{}); // 'YYYY-MM-DD' -> {Fajr:'05:02',...}
+let tasks=ld('tasks',null);
+if(!tasks){tasks=[{id:1,title:'اقرأ سورة قبل ما تذاكر',time:'16:30',rep:'daily',done:{},daily:true}];store('tasks',tasks)}
+let errs=ld('errs',[]),sums=ld('sums',[]),pOn=ld('pOn',{Fajr:1,Dhuhr:1,Asr:1,Maghrib:1,Isha:1}),pTask=ld('pTask','اقرأ سورة قصيرة وبعدين ذاكر');
+let sMode='ملخص نقاط',eF='الكل',fired=ld('fired',{});
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayK=()=>dkey(new Date());
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
+// tabs
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+b.dataset.t));window.scrollTo(0,0)});
+// greeting
+(function(){const h=new Date().getHours();$('hello').textContent=(h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير')+' يا مصطفى';$('quote').textContent=QUOTES[new Date().getDate()%QUOTES.length]})();
+// ---------- speech
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ar'));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
+// ---------- notifications
+function notifState(){const s=!('Notification' in window)?'المتصفح ده مش بيدعم التنبيهات':Notification.permission==='granted'?'✅ التنبيهات شغالة':Notification.permission==='denied'?'❌ التنبيهات مقفولة من إعدادات المتصفح':'التنبيهات لسه مش مفعّلة';$('notifState').textContent=s}
+async function enableNotif(){if('Notification' in window){await Notification.requestPermission()}notifState();toast('تمام')}
+async function alertNow(title,body,say){
+  toast(title+' - '+body);
+  try{if('Notification' in window&&Notification.permission==='granted'){const r=await navigator.serviceWorker.getRegistration();if(r)r.showNotification(title,{body,icon:'icon-192.png',vibrate:[300,150,300,150,500],tag:title+body,requireInteraction:true});else new Notification(title,{body})}}catch(e){}
+  if(navigator.vibrate)navigator.vibrate([300,150,300]);
+  speak(say||(title+'. '+body));
+}
+function testAlert(){alertNow('يا مصطفى','ده تنبيه تجريبي، لو سمعتني يبقى الصوت شغال','يا مصطفى، ده تنبيه تجريبي. لو سامعني يبقى كله تمام')}
+// ---------- prayer
+async function loadPrayer(){
+  const d=new Date();const y=d.getFullYear(),m=d.getMonth()+1;
+  const need=[[y,m],m==12?[y+1,1]:[y,m+1]];
+  for(const [yy,mm] of need){
+    try{const r=await fetch(`https://api.aladhan.com/v1/calendarByCity/${yy}/${mm}?city=Cairo&country=Egypt&method=5`);const j=await r.json();
+      j.data.forEach(x=>{const g=x.date.gregorian.date.split('-');const k=`${g[2]}-${g[1]}-${g[0]}`;const o={};['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach(n=>o[n]=x.timings[n].slice(0,5));o.hijri=x.date.hijri.day+' '+x.date.hijri.month.ar+' '+x.date.hijri.year;days[k]=o});
+      store('prayerDays',days)}catch(e){}
+  }
+  renderPrayer();
+}
+function todayTimes(){return days[todayK()]}
+function nextPrayer(){
+  const now=new Date();
+  for(let add=0;add<2;add++){const dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+add);const t=days[dkey(dd)];if(!t)continue;
+    for(const n of Object.keys(NAMES)){const [h,m]=t[n].split(':');const at=new Date(dd.getFullYear(),dd.getMonth(),dd.getDate(),+h,+m);if(at>now)return{n,at,t:t[n]}}}
+  return null}
+function renderPrayer(){
+  const t=todayTimes();
+  if(!t){$('pTimes').innerHTML='<div class="mut">محتاج نت مرة واحدة عشان يحمّل المواقيت...</div>';return}
+  $('hijri').textContent=t.hijri;
+  const nx=nextPrayer();
+  $('pTimes').innerHTML=Object.keys(NAMES).map(n=>`<div class="prayer ${nx&&nx.n===n&&dkey(nx.at)===todayK()?'next':''}"><span>${NAMES[n]}</span><span class="tm">${t[n]}</span></div>`).join('');
+  $('pToggle').innerHTML=Object.keys(NAMES).map(n=>`<div class="chip ${pOn[n]?'on':''}" onclick="pOn['${n}']=pOn['${n}']?0:1;store('pOn',pOn);renderPrayer()">${NAMES[n]}</div>`).join('');
+  $('pTask').value=$('pTask').value||pTask;
+}
+$('pTask').addEventListener('input',e=>{pTask=e.target.value;store('pTask',pTask)});
+function tick(){
+  const nx=nextPrayer();
+  if(nx){const s=Math.max(0,Math.floor((nx.at-new Date())/1000));$('nextName').textContent=NAMES[nx.n];$('nextCount').textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);$('nextAt').textContent='الساعة '+nx.t}
+  else{$('nextName').textContent='جاري التحميل';}
+  const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes()),tk=todayK();
+  const t=todayTimes();
+  if(t)for(const n of Object.keys(NAMES)){if(pOn[n]&&t[n]===hm&&!fired[tk+n]){fired[tk+n]=1;store('fired',fired);
+    const msg=n==='Fajr'?`يا مصطفى قوم قوم صلي الفجر. بعدها ${pTask}`:`يا مصطفى، حان وقت صلاة ${NAMES[n]}. قوم صلي. ${pTask}`;alertNow('🕌 صلاة '+NAMES[n],pTask,msg)}}
+  tasks.forEach(x=>{if(x.time===hm&&!x.done[tk]&&!fired[tk+'t'+x.id]&&(x.rep==='daily'||x.date===tk)){fired[tk+'t'+x.id]=1;store('fired',fired);alertNow('⏰ '+x.title,'الساعة '+x.time,`يا مصطفى، عليك دلوقتي ${x.title}. ما تنساش`)}});
+}
+// ---------- tasks
+function dueToday(x){return x.rep==='daily'||x.date===todayK()}
+function renderTasks(){
+  const tk=todayK();const list=tasks.filter(dueToday).sort((a,b)=>a.time.localeCompare(b.time));
+  const row=x=>`<div class="item ${x.done[tk]?'done':''}"><div class="t">${x.time}</div><div class="x">${esc(x.title)}${x.rep==='daily'?' <span class="mut">· كل يوم</span>':''}</div><button onclick="doneT(${x.id})">${x.done[tk]?'↩':'✔'}</button><button onclick="delT(${x.id})">🗑</button></div>`;
+  $('schList').innerHTML=list.length?list.map(row).join(''):'<div class="mut">مفيش مهام لسه</div>';
+  const d=list.filter(x=>!x.daily);
+  $('todayList').innerHTML=d.length?d.map(row).join(''):'<div class="mut">مفيش مهام النهارده، ضيفها من تبويب الجدول</div>';
+  $('dailyHome').innerHTML=list.filter(x=>x.daily).map(row).join('')||'<div class="mut">—</div>';
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function saveT(){store('tasks',tasks);renderTasks()}
+function addTask(){const t=$('nTitle').value.trim();if(!t)return toast('اكتب المهمة');tasks.push({id:Date.now()+Math.random(),title:t,time:$('nTime').value||'17:00',rep:$('nRep').value,date:todayK(),done:{}});$('nTitle').value='';saveT();toast('اتضافت ✅')}
+function doneT(id){const x=tasks.find(a=>a.id==id);const k=todayK();x.done[k]=!x.done[k];saveT()}
+function delT(id){tasks=tasks.filter(a=>a.id!=id);saveT()}
+// ---------- AI
+async function ai(system,user){
+  const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'system',content:system},{role:'user',content:user}]})});
+  if(!r.ok)throw new Error('http '+r.status);const j=await r.json();return j.choices[0].message.content}
+const MODES=['ملخص نقاط','شرح مبسط','أسئلة مراجعة','أهم القوانين/التواريخ'];
+$('sMode').innerHTML=MODES.map((m,i)=>`<div class="chip ${i?'':'on'}" onclick="sMode='${m}';[...$('sMode').children].forEach(c=>c.classList.toggle('on',c.textContent==='${m}'))">${m}</div>`).join('');
+async function makeSummary(){
+  const sub=$('sSub').value.trim(),les=$('sLes').value.trim();if(!sub||!les)return toast('اكتب المادة واسم الدرس');
+  $('sOut').style.display='block';$('sTitle').textContent=sub+' - '+les;$('sBody').innerHTML='<span class="spin"></span> بجهز الملخص...';
+  try{const out=await ai('أنت مدرس مصري خبير لطلاب الثانوية العامة (الصف الثالث الثانوي) في مصر وفق المنهج المصري الحالي. اكتب بالعربية الفصحى المبسطة بأسلوب منظم ومختصر. لا تخترع معلومات. لو لست متأكدا من نقطة قل ذلك صراحة بدل التخمين.',`المادة: ${sub}\nالدرس: ${les}\nالمطلوب: ${sMode}. نظم الإجابة بعناوين ونقاط قصيرة وأمثلة عند الحاجة.`);
+    const clean=out.replace(/[*#]+/g,'');$('sBody').textContent=clean;sums.unshift({sub,les,mode:sMode,txt:clean,at:Date.now()});sums=sums.slice(0,30);store('sums',sums);renderSums()}
+  catch(e){$('sBody').textContent='معرفتش أوصل للذكاء الاصطناعي دلوقتي. اتأكد من النت وجرب تاني.'}
+}
+function renderSums(){$('sList').innerHTML=sums.length?sums.map((s,i)=>`<div class="item" onclick="openS(${i})"><div class="x"><b>${esc(s.sub)}</b> · ${esc(s.les)}<div class="mut">${esc(s.mode)}</div></div></div>`).join(''):'<div class="mut">لسه مفيش</div>'}
+function openS(i){const s=sums[i];$('sOut').style.display='block';$('sTitle').textContent=s.sub+' - '+s.les;$('sBody').textContent=s.txt;window.scrollTo(0,0)}
+function copyS(){navigator.clipboard&&navigator.clipboard.writeText($('sBody').textContent);toast('اتنسخ')}
+async function aiSchedule(){
+  const v=$('aiPlan').value.trim();if(!v)return toast('اكتب اللي عليك');toast('بظبط جدولك...');
+  try{const out=await ai('حوّل كلام المستخدم إلى مهام يومية. أخرج JSON فقط بدون أي شرح على شكل مصفوفة: [{"title":"...","time":"HH:MM"}] بتوقيت 24 ساعة. العنوان بالعربية قصير. إذا لم يذكر وقتا اقترح وقتا مناسبا بين 15:00 و22:00 دون تعارض.',v);
+    const m=out.match(/\[[\s\S]*\]/);const arr=JSON.parse(m[0]);let n=0;
+    arr.forEach(a=>{if(a.title&&/^\d{1,2}:\d{2}$/.test(a.time)){const [h,mm]=a.time.split(':');tasks.push({id:Date.now()+Math.random(),title:a.title,time:pad(+h)+':'+mm,rep:'once',date:todayK(),done:{}});n++}});
+    $('aiPlan').value='';saveT();toast('ضفت '+n+' مهام ✅')}
+  catch(e){toast('معرفتش أرتبها، جرب تكتبها أوضح أو ضيفها يدوي')}
+}
+// ---------- errors
+function renderErr(){
+  const subs=['الكل',...new Set(errs.map(e=>e.sub))];
+  $('eFilter').innerHTML=subs.map(s=>`<div class="chip ${s===eF?'on':''}" onclick="eF='${s}';renderErr()">${esc(s)}</div>`).join('');
+  const l=errs.filter(e=>eF==='الكل'||e.sub===eF);
+  $('eList').innerHTML=l.length?l.map(e=>`<div class="item" style="display:block"><div class="mut">${esc(e.sub)} · ${new Date(e.at).toLocaleDateString('ar-EG')}</div><div style="margin:4px 0">${esc(e.q)}</div>${e.a?`<div style="color:var(--c2)">✔ ${esc(e.a)}</div>`:''}<button style="margin-top:6px" onclick="delE(${e.at})">🗑</button></div>`).join(''):'<div class="mut">مفيش أخطاء محفوظة</div>';
+}
+function addErr(){const sub=$('eSub').value.trim(),q=$('eQ').value.trim();if(!sub||!q)return toast('اكتب المادة والسؤال');errs.unshift({sub,q,a:$('eA').value.trim(),at:Date.now()});store('errs',errs);$('eQ').value='';$('eA').value='';renderErr();toast('اتحفظت ✅')}
+function delE(at){errs=errs.filter(e=>e.at!==at);store('errs',errs);renderErr()}
+// ---------- ICS export
+function dl(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+const stamp=(k,hm)=>k.replace(/-/g,'')+'T'+hm.replace(':','')+'00';
+function ev(uid,title,k,hm,rrule,mins){
+  const [h,m]=hm.split(':').map(Number),e=pad(Math.floor((h*60+m+mins)/60)%24)+':'+pad((h*60+m+mins)%60);
+  return ['BEGIN:VEVENT','UID:'+uid+'@mostafa-study','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART:'+stamp(k,hm),'DTEND:'+stamp(k,e),rrule?'RRULE:'+rrule:'','SUMMARY:'+title,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title,'TRIGGER:PT0S','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')}
+const cal=b=>'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//mostafa-study//AR//\r\n'+b.join('\r\n')+'\r\nEND:VCALENDAR';
+function exportTasks(){const k=todayK();const b=tasks.map(x=>ev('t'+Math.floor(x.id),x.title,x.rep==='daily'?k:x.date,x.time,x.rep==='daily'?'FREQ=DAILY':'',20));if(!b.length)return toast('مفيش مهام');dl('study-tasks.ics',cal(b));toast('افتح الملف اللي نزل واختار التقويم')}
+function exportPrayers(){const b=[];Object.keys(days).sort().filter(k=>k>=todayK()).slice(0,30).forEach(k=>{Object.keys(NAMES).forEach(n=>{if(pOn[n])b.push(ev('p'+k+n,'🕌 صلاة '+NAMES[n]+' - يا مصطفى قوم صلي',k,days[k][n],'',15))})});if(!b.length)return toast('استنى المواقيت تتحمل');dl('prayers.ics',cal(b));toast('افتح الملف اللي نزل واختار التقويم')}
+
+// ---------- chat
+let chat=ld('chat',[]);let lastBatch=[];
+function renderChat(){const b=$('chatBox');if(!chat.length)chat=[{r:'bot',t:'أهلا يا مصطفى 👋 قولي عليك إيه النهارده (مذاكرة، حصص، أي حاجة) وأنا أرتبلك يومك وأفكرك في وقتها. مثال: "عندي فيزياء ساعتين وتاريخ ساعة وعايز ألعب كورة 6"'}];
+  b.innerHTML=chat.map(m=>`<div class="bub ${m.r==='me'?'me':'bot'}">${esc(m.t)}${m.ids?`<br><button class="cy" onclick="exportIds(${JSON.stringify(m.ids)})">🔔 ثبّت التنبيهات في تقويم الموبايل</button>`:''}</div>`).join('');b.scrollTop=b.scrollHeight}
+function exportIds(ids){const k=todayK();const b=tasks.filter(x=>ids.includes(x.id)).map(x=>ev('t'+Math.floor(x.id),'يا مصطفى عليك دلوقتي: '+x.title,x.rep==='daily'?k:x.date,x.time,x.rep==='daily'?'FREQ=DAILY':'',20));if(!b.length)return;dl('study-reminders.ics',cal(b));toast('افتح الملف اللي نزل واختار التقويم')}
+async function sendChat(){
+  const v=$('chatIn').value.trim();if(!v)return;$('chatIn').value='';chat.push({r:'me',t:v});renderChat();
+  const now=new Date();const cur=tasks.filter(dueToday).map(x=>x.time+' '+x.title).join('; ')||'لا يوجد';
+  chat.push({r:'bot',t:'...'});renderChat();
+  try{const out=await ai(`أنت مساعد مذاكرة لطالب مصري اسمه مصطفى في الثانوية العامة. تكلم بالعامية المصرية بدفء واختصار. الوقت الآن ${pad(now.getHours())}:${pad(now.getMinutes())} وتاريخ اليوم ${todayK()}. مهام اليوم الحالية: ${cur}. لو ذكر مصطفى أشياء عليه فعلها، رتبها في جدول معقول بدون تعارض مع المهام الحالية، مع فواصل راحة وصلاة. اكتب ردا قصيرا يشرح الجدول، ثم في آخر الرد اكتب سطرا واحدا بالشكل: TASKS=[{"title":"...","time":"HH:MM"}] بتوقيت 24 ساعة. إذا لم يكن هناك مهام جديدة لا تكتب السطر. لا تخترع معلومات دراسية.`,v);
+    const m=out.match(/TASKS=(\[[\s\S]*?\])\s*$/m);let ids=[];let txt=out.replace(/TASKS=[\s\S]*$/,'').replace(/[*#]+/g,'').trim();
+    if(m){try{JSON.parse(m[1]).forEach(a=>{if(a.title&&/^\d{1,2}:\d{2}$/.test(a.time)){const[h,mm]=a.time.split(':');const id=Date.now()+Math.random();tasks.push({id,title:a.title,time:pad(+h)+':'+mm,rep:'once',date:todayK(),done:{}});ids.push(id)}});saveT()}catch(e){}}
+    chat.pop();chat.push({r:'bot',t:(txt||'تمام')+(ids.length?`\n\n✅ ضفت ${ids.length} مهام في جدولك.`:''),ids:ids.length?ids:undefined})}
+  catch(e){chat.pop();chat.push({r:'bot',t:'معرفتش أوصل للنت دلوقتي، جرب تاني كمان شوية.'})}
+  chat=chat.slice(-40);store('chat',chat);renderChat()}
+$('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
+renderChat();
+// ---------- init
+notifState();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer();tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);
+if('speechSynthesis' in window)speechSynthesis.getVoices();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
