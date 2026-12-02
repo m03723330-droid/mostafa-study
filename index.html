@@ -175,7 +175,7 @@ button:active,.tdrow:active,.chip:active{transform:scale(.97)}
 
 <section class="tab" id="t-sch">
   <div class="card" id="weekCard"><h2>📆 جدول الأسبوع</h2><div class="wk" id="wkTabs"></div><div id="wkList"></div></div>
-  <div class="card" id="blCard"></div>
+  
   <div class="card"><h2>🧠 قول لي عليك إيه وأنا أظبطه</h2>
     <textarea id="aiPlan" placeholder="اكتب بكلامك: النهارده عندي حصة فيزياء 4 العصر، ومراجعة تاريخ، وعايز أمارس رياضة 7 المغرب..."></textarea>
     <button onclick="aiSchedule()" style="width:100%">رتّب يومي</button>
@@ -189,6 +189,7 @@ button:active,.tdrow:active,.chip:active{transform:scale(.97)}
     <button class="cy" style="width:100%;margin-top:8px" onclick="exportTasks()">📅 ضيف المهام للتقويم (تنبيه حتى والتطبيق مقفول)</button></div>
 </section>
 
+<section class="tab" id="t-bl"><div class="card" id="blCard"></div></section>
 <section class="tab" id="t-err">
   <div id="eHome">
     <div class="card"><h2>📓 دفتر الأخطاء</h2><div class="mut">كل مادة ليها فولدر لوحدها. اعمل فولدر وادخله وضيف أخطاءك فيه.</div>
@@ -216,6 +217,7 @@ button:active,.tdrow:active,.chip:active{transform:scale(.97)}
 <nav id="nav">
   <button class="on" data-t="today"><span>📅</span>اليوم</button>
   <button data-t="sch"><span>🗓️</span>جدول</button>
+  <button data-t="bl"><span>📦</span>تراكمات</button>
   <button data-t="chat"><span>🤖</span>مساعد</button>
   <button data-t="prog"><span>📈</span>تقدمي</button>
   <button data-t="focus"><span>⏱</span>تركيز</button>
@@ -238,7 +240,7 @@ const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const todayK=()=>dkey(new Date());
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
 // tabs
-function goTab(t){const g=t==='sum'?'chat':t;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));window.scrollTo(0,0);if(t==='prog')renderProg();if(t==='today')renderToday()}
+function goTab(t){const g=t==='sum'?'chat':t;document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===g));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+t));window.scrollTo(0,0);if(t==='prog')renderProg();if(t==='today')renderToday();if(t==='bl')renderBl()}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
 // greeting
 (function(){const h=new Date().getHours();$('hello').textContent=(h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير')+' يا مصطفى';$('quote').textContent=QUOTES[new Date().getDate()%QUOTES.length]})();
@@ -599,9 +601,12 @@ function blSetN(id){const x=bl.find(a=>a.id==id);const n=parseInt(prompt('كام
 function blAdd(){const s=$('blSub').value.trim(),t=$('blT').value.trim();if(!s||!t)return toast('اكتب المادة واسم الدرس');bl.push({id:Date.now()%1e9,sub:s,title:t,h:parseFloat($('blH').value)||BLH,done:0});store('bl',bl);renderBl();renderToday()}
 function blSum(){const L=bl.filter(x=>!x.big&&!x.done),big=bl.filter(x=>x.big&&!x.done);return{L,big,h:L.reduce((a,x)=>a+(x.h||BLH),0)}}
 function blSk(id){const tk=todayK();(blSkip[tk]=blSkip[tk]||[]).push(id);store('blskip',blSkip);renderToday()}
-function renderBl(){const el=$('blCard');if(!el)return;const s=blSum(),subs=[...new Set(bl.map(x=>x.sub))];
-  const itm=x=>`<div class="item ${x.done?'done':''}"><div class="x">${esc(x.title)}${x.big?(x.n?` <span class="mut">· باقي ${x.n}</span>`:' <span class="mut">· منهج كامل</span>'):x.h?` <span class="mut">· حوالي ${x.h} ساعة</span>`:''}</div>${x.big&&!x.n&&!x.done?`<button onclick="blSetN(${x.id})">حدد العدد</button>`:''}<button onclick="blTog(${x.id})">${x.done?'↩':'✔'}</button><button onclick="blDel(${x.id})">🗑</button></div>`;
-  el.innerHTML=`<h2>📦 المتراكم</h2><div class="pgrid"><div><b>${s.L.length}</b><span class="mut">دروس باقية</span></div><div><b>${Math.round(s.h*10)/10}</b><span class="mut">ساعة تقريبًا</span></div><div><b>${s.big.length}</b><span class="mut">مواد من الصفر</span></div></div>`+subs.map(sb=>`<div class="tds">${esc(sb)}</div>`+bl.filter(x=>x.sub===sb).map(itm).join('')).join('')+`<div class="tds">➕ ضيف للمتراكم</div><div class="row"><input id="blSub" list="subs" placeholder="المادة"><input id="blH" type="number" step="0.25" placeholder="ساعات (اختياري)"></div><input id="blT" placeholder="اسم الدرس أو المحاضرة"><button style="width:100%" onclick="blAdd()">أضف</button>`}
+function renderBl(){const el=$('blCard');if(!el)return;const s=blSum(),all=bl.length,dn=bl.filter(x=>x.done).length,subs=[...new Set(bl.map(x=>x.sub))];
+  const rw=x=>{const lab=esc(x.title)+(x.big?(x.n?` <span class="mut">· باقي ${x.n}</span>`:' <span class="mut">· منهج كامل (دوس وحدد العدد)</span>'):x.h?` <span class="mut">· حوالي ${x.h} ساعة</span>`:'');
+    return `<div class="tdrow ${x.done?'done':''}" onclick="${x.big&&!x.n&&!x.done?`blSetN(${x.id})`:`blTog(${x.id})`}"><div class="ck">${x.done?'✔':''}</div><div class="nm">${lab}</div><div class="tm" onclick="event.stopPropagation();blDel(${x.id})">🗑</div></div>`};
+  el.innerHTML=`<h2>📦 التراكمات</h2><div class="mut">كل اللي عليك قديم. علّم ✔ لما تخلّص الحاجة.</div><div class="pgrid" style="margin-top:8px"><div><b>${s.L.length}</b><span class="mut">دروس باقية</span></div><div><b>${Math.round(s.h*10)/10}</b><span class="mut">ساعة تقريبًا</span></div><div><b>${dn}/${all}</b><span class="mut">خلصت</span></div></div>`
+  +subs.map(sb=>`<div class="tds">${esc(sb)}</div>`+bl.filter(x=>x.sub===sb).map(rw).join('')).join('')
+  +`<div class="tds">➕ ضيف للتراكمات</div><div class="row"><input id="blSub" list="subs" placeholder="المادة"><input id="blH" type="number" step="0.25" placeholder="ساعات (اختياري)"></div><input id="blT" placeholder="اسم الدرس أو المحاضرة"><button style="width:100%" onclick="blAdd()">أضف</button>`}
 function blSuggest(){const tk=todayK(),L=tasks.filter(x=>dueOn(x,tk)&&!x.tch&&x.rep!=='daily'),ns=L.length?String(L[0].title).split(':')[0].trim():'';
   const cnt={};bl.filter(x=>!x.done&&!x.big).forEach(x=>cnt[x.sub]=(cnt[x.sub]||0)+1);
   const cand=bl.filter(x=>!x.done&&!x.big&&!(blSkip[tk]||[]).includes(x.id)).sort((a,b)=>((a.sub===ns)-(b.sub===ns))||(cnt[b.sub]-cnt[a.sub])),c=cand[0],s=blSum();
