@@ -90,11 +90,17 @@ nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
     <div class="stats"><div class="stat"><b id="stStreak">0</b>🔥 أيام متتالية</div><div class="stat"><b id="stMin">0</b>⏱ دقيقة تركيز</div><div class="stat"><b id="stDone">0%</b>✅ مهام اليوم</div></div>
   </div>
   <div class="card" id="examCard"><h2>🎯 عد تنازلي للامتحان</h2><div class="row"><input id="examDate" type="date"><button class="ghost" onclick="setExam()">حفظ</button></div><div class="big" id="examLeft" style="font-size:30px;text-align:center"></div></div>
+  <div class="card" style="text-align:center"><button class="cy" style="width:100%;font-size:18px" onclick="sayDay()">🔊 قول لي عليّ إيه النهارده</button>
+    <div class="row" style="margin-top:8px"><button class="ghost" onclick="sayNext()">⏭ إيه اللي عليا دلوقتي؟</button><button class="ghost" id="muteBtn" onclick="toggleMute()"></button></div>
+    <div class="mut" style="margin-top:6px">الصوت بيشتغل والتطبيق مفتوح بس (والتنبيهات اللي والتطبيق مقفول بتيجي من ntfy). لو الصوت مش مصري، ده حسب أصوات موبايلك.</div></div>
   <div class="card"><h2>🗓️ عليك النهارده</h2><div id="todayList"></div></div>
   <div class="card"><h2>🕋 المهام اليومية</h2><div id="dailyHome"></div></div>
   <div class="card"><h2>🕌 الصلاة والتنبيهات</h2></div>
   <div class="card hero"><div class="mut">القاهرة · الهيئة المصرية العامة للمساحة</div><div id="hijri" style="font-weight:800;margin:4px 0"></div></div>
   <div class="card" id="pTimes"></div>
+  <div class="card"><h2>📚 تنبيهات المذاكرة</h2>
+    <div class="mut">من غير مواعيد ثابتة: كل يوم أول مادة تيجيلك فيها تنبيه "وراك ... قوم ذاكر" في الوقت الأول، والتانية في التاني، والتالتة في التالت. غيّر الأوقات براحتك:</div>
+    <div class="row" style="margin-top:8px;align-items:flex-end"><div style="flex:1"><div class="mut">المادة 1 · <span id="n0t"></span></div><input id="n0" type="time" onchange="setNud(0,this.value)"></div><div style="flex:1"><div class="mut">المادة 2 · <span id="n1t"></span></div><input id="n1" type="time" onchange="setNud(1,this.value)"></div><div style="flex:1"><div class="mut">المادة 3 · <span id="n2t"></span></div><input id="n2" type="time" onchange="setNud(2,this.value)"></div></div></div>
   <div class="card"><h2>🕌 تنبيه الصلوات</h2><div class="chips" id="pToggle"></div>
     <div class="mut">لما تقرب الصلاة هقولك: "يا مصطفى قوم صلي..." ومعاها مهمتك.</div>
     <input id="pTask" placeholder="مهمة بعد الصلاة (مثال: اقرأ سورة الكهف)">
@@ -207,7 +213,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.quer
 // greeting
 (function(){const h=new Date().getHours();$('hello').textContent=(h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير')+' يا مصطفى';$('quote').textContent=QUOTES[new Date().getDate()%QUOTES.length]})();
 // ---------- speech
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ar'));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.lang&&/^ar[-_]EG/i.test(v.lang))||vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
 // ---------- notifications
 function notifState(){const s=!('Notification' in window)?'المتصفح ده مش بيدعم التنبيهات':Notification.permission==='granted'?'✅ التنبيهات شغالة':Notification.permission==='denied'?'❌ التنبيهات مقفولة من إعدادات المتصفح':'التنبيهات لسه مش مفعّلة';$('notifState').textContent=s}
@@ -254,6 +260,7 @@ function tick(){
   const t=todayTimes();
   if(t)for(const n of Object.keys(NAMES)){if(pOn[n]&&t[n]===hm&&!fired[tk+n]){fired[tk+n]=1;store('fired',fired);
     const msg=n==='Fajr'?`يا مصطفى قوم قوم صلي الفجر. بعدها ${pTask}`:`يا مصطفى، حان وقت صلاة ${NAMES[n]}. قوم صلي. ${pTask}`;alertNow('🕌 صلاة '+NAMES[n],pTask,msg)}}
+  tasks.forEach(x=>{if(x.nt&&dueOn(x,tk)&&!x.done[tk]&&nudgeTime(x,tk)===hm&&!fired[tk+'n'+x.id]){fired[tk+'n'+x.id]=1;store('fired',fired);alertNow('📚 '+x.title,'وراك مذاكرة','يا مصطفى، وراك '+clean(x.title)+'، قوم ذاكر')}});
   tasks.forEach(x=>{if(x.time===hm&&!x.done[tk]&&!fired[tk+'t'+x.id]&&dueOn(x,tk)&&!x.nt){fired[tk+'t'+x.id]=1;store('fired',fired);alertNow('⏰ '+x.title,'الساعة '+fmt12(x.time),`يا مصطفى، عليك دلوقتي ${x.title}. ما تنساش`)}});
 }
 // ---------- tasks
@@ -350,14 +357,15 @@ function ntfyAns(y){$('ntfyAsk').style.display='none';store('ntfyOk',y?1:0);ntfy
 function ntfyUi(){const ok=ld('ntfyOk',null);$('ntfyHelp').innerHTML=ok===1?'✅ التنبيهات شغالة. افتح التطبيق كل يومين تقريبًا عشان يجدد جدول الإشعارات.':ok===0?'❌ جرّب كده: افتح تطبيق ntfy وتأكد إن في قناة اسمها <b>Mostafa</b>، ومن إعدادات الموبايل سيب إشعارات ntfy شغالة وخلّي البطارية "بدون قيود" للتطبيق. بعدين دوس زرار التفعيل تاني.':''}
 async function testPush(){const ok=await push({title:'يا مصطفى 👋',message:'ده إشعار تجريبي. لو وصلك على الموبايل يبقى كله تمام ✅',priority:5});toast(ok?'بعتّلك إشعار، شوفه على الموبايل':'معرفتش أبعت، اتأكد من النت')}
 function whenAt(k,hm){const[y,m,d]=k.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return new Date(y,m-1,d,h,mi,0)}
-let syncing=false;
+let syncing=false,syncAgain=0;
 async function syncPush(){
-  if(syncing)return;syncing=true;try{await syncPush2()}finally{syncing=false}}
+  if(syncing){syncAgain=1;return}syncing=true;try{await syncPush2()}finally{syncing=false;if(syncAgain){syncAgain=0;syncPush()}}}
 async function syncPush2(){
   const now=new Date(),lim=now.getTime()+70*3600e3;let sent=0;
   const jobs=[];
   for(let i=0;i<3;i++){const dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),k=dkey(dd),pt=days[k];
     tasks.forEach(x=>{if(dueOn(x,k)&&!x.nt)jobs.push({key:`t|${Math.floor(x.id)}|${k}|${x.time}|${x.title}`,at:whenAt(k,x.time),title:'يا مصطفى ⏰',message:'عليك دلوقتي: '+x.title+' ('+fmt12(x.time)+')',tags:['alarm_clock']})});
+    tasks.forEach(x=>{if(dueOn(x,k)&&x.nt){const tm=nudgeTime(x,k);jobs.push({key:`n|${Math.floor(x.id)}|${k}|${tm}`,at:whenAt(k,tm),title:'يا مصطفى 📚',message:'وراك '+x.title.replace(':',' ')+'، قوم ذاكر',tags:['books'],priority:5})}});
     if(pt)Object.keys(NAMES).forEach(n=>{if(pOn[n])jobs.push({key:`p|${k}|${n}`,at:whenAt(k,pt[n]),title:'🕌 صلاة '+NAMES[n],message:n==='Fajr'?'يا مصطفى قوم قوم صلي الفجر. '+pTask:'يا مصطفى، وقت صلاة '+NAMES[n]+'. قوم صلي. '+pTask,tags:['mosque'],priority:5})});
     const bt=whenAt(k,'07:30');const names=tasks.filter(x=>dueOn(x,k)).sort((a,b)=>a.time.localeCompare(b.time)).map(x=>(x.nt?'':fmt12(x.time)+' ')+x.title).slice(0,6);
     jobs.push({key:`b|${k}`,at:bt,title:'☀️ صباح الخير يا مصطفى',message:names.length?'النهارده عليك:\n'+names.join('\n'):'افتح التطبيق وشوف عليك إيه النهارده. ركّز وربنا يوفقك 💪',tags:['sunrise']})}
@@ -445,10 +453,21 @@ async function applyControl(manual){
     toast('اتحدّث من المساعد: +'+nT+' مهمة، -'+dT+' مهمة'+(nE||dE?'، أخطاء +'+nE+' -'+dE:''));
   }catch(e){}
 }
+function todayPend(){const tk=todayK();return tasks.filter(dueToday).sort((a,b)=>a.time.localeCompare(b.time)).filter(x=>!x.done[tk])}
+const clean=t=>t.replace(/\s*\(.*?\)\s*/g,' ').replace(/:/g,'،');
+const joinAr=a=>a.length<2?a.join(''):a.slice(0,-1).join('، ')+' و'+a[a.length-1];
+function sayDay(){const l=todayPend();speak(l.length?'يا مصطفى، النهارده عليك '+joinAr(l.map(x=>clean(x.title)))+'. ما تنساش.':'يا مصطفى، مفيش حاجة عليك النهارده. ربنا يوفقك.')}
+function sayNext(){const l=todayPend(),n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());const nx=l.find(x=>x.nt)||l.find(x=>x.time>=hm)||l[0];speak(nx?'يا مصطفى، عليك دلوقتي '+clean(nx.title):'خلصت كل حاجة النهارده، شاطر يا مصطفى')}
+function muteUi(){$('muteBtn').textContent=ld('mute',0)?'🔇 القراءة الصبح: مقفولة':'🔔 القراءة الصبح: شغالة'}
+function toggleMute(){store('mute',ld('mute',0)?0:1);muteUi()}
+let nud=ld('nud',['10:00','12:30','15:15']);
+function nudgeTime(x,k){const l=tasks.filter(t=>t.nt&&dueOn(t,k)).sort((p,q)=>p.time.localeCompare(q.time));const i=Math.max(0,l.findIndex(t=>t.id===x.id));return nud[Math.min(i,nud.length-1)]}
+function setNud(i,v){if(!/^\d{2}:\d{2}$/.test(v))return;nud[i]=v;store('nud',nud);nudUi();syncPush();toast('اتغيّر وقت التنبيه')}
+function nudUi(){['n0','n1','n2'].forEach((id,i)=>{const e=$(id);if(e){e.value=nud[i];$(id+'t').textContent=fmt12(nud[i])}})}
 // ---------- init
 $('topicTxt').textContent=topic;ntfyUi();renderStats();drawFocus();notifState();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer().then(syncPush);tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);setInterval(syncPush,3600e3);
 applyControl();setInterval(applyControl,300e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyControl()});
-if('speechSynthesis' in window)speechSynthesis.getVoices();
+if('speechSynthesis' in window)speechSynthesis.getVoices();muteUi();nudUi();{const hr=new Date().getHours();if(!ld('mute',0)&&hr>=5&&hr<12&&ld('spokeDay','')!==todayK()){let g=0;const go=()=>{if(g++)return;store('spokeDay',todayK());setTimeout(sayDay,700)};['pointerdown','keydown'].forEach(e=>document.addEventListener(e,go,{once:true}))}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
