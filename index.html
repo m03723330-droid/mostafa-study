@@ -146,7 +146,11 @@ nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
   <div class="card"><h2>📓 دفتر الأخطاء</h2>
     <input id="eSub" list="subs" placeholder="المادة (إحصاء، تاريخ، جغرافيا...)">
     <datalist id="subs"><option>إحصاء</option><option>تاريخ</option><option>جغرافيا</option><option>أحياء</option><option>كيمياء</option><option>فيزياء</option><option>عربي</option><option>إنجليزي</option><option>فلسفة</option></datalist>
-    <textarea id="eQ" placeholder="الصق نص السؤال اللي غلطت فيه"></textarea>
+    <div class="row" style="margin:4px 0"><button class="cy" onclick="document.getElementById('eImg').click()">📷 صوّر أو اختار صورة السؤال</button></div>
+    <input type="file" id="eImg" accept="image/*" style="display:none" onchange="ocrFile(this.files[0]);this.value=''">
+    <div class="mut" id="ocrSt"></div>
+    <textarea id="eQ" placeholder="الصق نص السؤال، أو صوّره وهيتكتب هنا، وبعدين صحّح أي غلطة قبل الحفظ"></textarea>
+    <button class="ghost" id="aiFix" style="display:none;width:100%" onclick="aiFixOcr()">✨ صحّح النص بالذكاء الاصطناعي</button>
     <textarea id="eA" style="min-height:60px" placeholder="الإجابة الصح / ملاحظتك (اختياري)"></textarea>
     <button onclick="addErr()" style="width:100%">احفظ الغلطة</button>
   </div>
@@ -359,6 +363,20 @@ function toggleFocus(){if(fRun){clearInterval(fRun);fRun=null;$('fBtn').textCont
     alertNow(fIsBreak?'☕ خلصت الراحة':'✅ خلصت الجلسة',fIsBreak?'يلا نرجع نذاكر يا مصطفى':'برافو يا مصطفى! خد راحة 5 دقايق',fIsBreak?'يلا نرجع نذاكر يا مصطفى':'برافو يا مصطفى، خلصت الجلسة. خد راحة خمس دقايق');fLeft=fMin*60;drawFocus()}},250)}
 function resetFocus(){clearInterval(fRun);fRun=null;fLeft=fMin*60;$('fBtn').textContent='▶ ابدأ';drawFocus()}
 function randErr(){if(!errs.length){$('randBox').innerHTML='<div class="mut">مفيش أخطاء لسه</div>';return}const e=errs[Math.floor(Math.random()*errs.length)];$('randBox').innerHTML=`<div class="item" style="display:block"><div class="mut">${esc(e.sub)}</div><div style="margin:6px 0">${esc(e.q)}</div><button class="ghost" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">اكشف الإجابة</button><div style="display:none;color:var(--c2)">${esc(e.a||'مفيش إجابة مسجلة')}</div></div>`}
+
+
+// ---------- OCR (Tesseract.js, free, in the browser)
+let tessP=null;
+function loadTess(){return tessP||(tessP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=res;sc.onerror=()=>{tessP=null;rej(new Error('load'))};document.head.appendChild(sc)}))}
+function prepImg(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data;let mn=255,mx=0;for(let i=0;i<p.length;i+=4){const g=.3*p[i]+.59*p[i+1]+.11*p[i+2];p[i]=p[i+1]=p[i+2]=g;if(g<mn)mn=g;if(g>mx)mx=g}const k=255/Math.max(40,mx-mn);for(let i=0;i<p.length;i+=4){const v=Math.max(0,Math.min(255,(p[i]-mn)*k));p[i]=p[i+1]=p[i+2]=v}x.putImageData(d,0,0);c.toBlob(res,'image/png')};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+async function ocrFile(f){if(!f)return;const st=$('ocrSt');st.innerHTML='<span class="spin"></span> بحمّل أداة القراءة (أول مرة بتاخد شوية)...';
+  try{await loadTess();const blob=await prepImg(f);const w=await Tesseract.createWorker(['ara','eng'],1,{logger:m=>{if(m.status)st.innerHTML='<span class="spin"></span> '+({'loading tesseract core':'تحميل','loading language traineddata':'تحميل اللغة','initializing api':'تجهيز','recognizing text':'قراءة النص '+Math.round((m.progress||0)*100)+'%'}[m.status]||m.status)}});
+    const r=await w.recognize(blob);await w.terminate();const t=(r.data.text||'').replace(/[ \t]+\n/g,'\n').trim();
+    if(!t){st.textContent='معرفتش أقرأ حاجة من الصورة. جرب صورة أوضح وقريبة.';return}
+    $('eQ').value=t;$('aiFix').style.display='block';st.textContent='✅ اتقرأ. راجع النص وصحّح أي غلطة قبل ما تحفظ. (ثقة القراءة '+Math.round(r.data.confidence)+'%)'}
+  catch(e){st.textContent='حصلت مشكلة في القراءة. اتأكد من النت وجرب تاني، أو اكتب السؤال.'}}
+async function aiFixOcr(){const t=$('eQ').value.trim();if(!t)return;toast('بصحح...');try{const o=await ai('صحح أخطاء القراءة الآلية (OCR) في النص التالي فقط دون إضافة أو حذف أو حل. حافظ على الأرقام والرموز كما هي ما لم تكن خطأ واضحا. أخرج النص المصحح فقط.',t);$('eQ').value=o.replace(/^```\w*|```$/g,'').trim();toast('اتصحح، راجعه')}catch(e){toast('معرفتش أصحح دلوقتي')}}
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it&&document.getElementById('t-err').classList.contains('on')){ocrFile(it.getAsFile())}});
 
 // ---------- init
 $('topicTxt').textContent=topic;renderStats();drawFocus();notifState();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer().then(syncPush);tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);setInterval(syncPush,3600e3);
