@@ -49,6 +49,7 @@ button.cy{background:linear-gradient(135deg,#0ea5e9,#22e6ff)}
 .ringwrap{position:relative;width:240px;height:240px;margin:6px auto}.ringwrap svg{transform:rotate(-90deg)}.ringwrap .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ringwrap .time{font-size:50px;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;text-shadow:0 0 18px var(--c2);direction:ltr}
 .bars{display:flex;gap:6px;align-items:flex-end;height:120px;direction:ltr;margin-top:8px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end;height:100%}.bars i{display:block;border-radius:6px 6px 2px 2px;background:linear-gradient(#22e6ff,#8b5cf6);box-shadow:0 0 12px rgba(34,230,255,.5);min-height:3px}
+.folders{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fold{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px 10px;text-align:center;cursor:pointer;box-shadow:0 0 20px rgba(34,230,255,.08)}.fold:active{transform:scale(.97)}.fold .ic{font-size:36px}.fold b{display:block;margin:6px 0 2px}.fold span{color:var(--c2);font-size:13px}
 .sum{white-space:pre-wrap;line-height:1.9;font-size:16px}
 .warn{background:rgba(255,200,60,.12);border:1px solid rgba(255,200,60,.4);border-radius:12px;padding:10px;font-size:13px;margin-top:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
@@ -143,18 +144,24 @@ nav button.on{color:var(--c2);text-shadow:0 0 10px var(--c2)}
 </section>
 
 <section class="tab" id="t-err">
-  <div class="card"><h2>📓 دفتر الأخطاء</h2>
-    <input id="eSub" list="subs" placeholder="المادة (إحصاء، تاريخ، جغرافيا...)">
-    <datalist id="subs"><option>إحصاء</option><option>تاريخ</option><option>جغرافيا</option><option>أحياء</option><option>كيمياء</option><option>فيزياء</option><option>عربي</option><option>إنجليزي</option><option>فلسفة</option></datalist>
-    <div class="row" style="margin:4px 0"><button class="cy" onclick="document.getElementById('eImg').click()">📷 صوّر أو اختار صورة السؤال</button></div>
-    <input type="file" id="eImg" accept="image/*" style="display:none" onchange="ocrFile(this.files[0]);this.value=''">
-    <div class="mut" id="ocrSt"></div>
-    <textarea id="eQ" placeholder="الصق نص السؤال، أو صوّره وهيتكتب هنا، وبعدين صحّح أي غلطة قبل الحفظ"></textarea>
-    <button class="ghost" id="aiFix" style="display:none;width:100%" onclick="aiFixOcr()">✨ صحّح النص بالذكاء الاصطناعي</button>
-    <textarea id="eA" style="min-height:60px" placeholder="الإجابة الصح / ملاحظتك (اختياري)"></textarea>
-    <button onclick="addErr()" style="width:100%">احفظ الغلطة</button>
+  <div id="eHome">
+    <div class="card"><h2>📓 دفتر الأخطاء</h2><div class="mut">كل مادة ليها فولدر لوحدها. اعمل فولدر وادخله وضيف أخطاءك فيه.</div>
+      <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="nSubj" placeholder="اسم المادة (مثال: إحصاء)" style="margin:0"><button onclick="addSubj()" style="flex:0 0 auto">➕ فولدر</button></div>
+      <div class="chips" id="subjSug" style="margin-top:8px"></div></div>
+    <div class="folders" id="folders"></div>
   </div>
-  <div class="card"><h2>🔎 ليلة الامتحان</h2><button class="cy" style="width:100%;margin-bottom:8px" onclick="randErr()">🎲 راجع غلطة عشوائية</button><div id="randBox"></div><div class="chips" id="eFilter"></div><div id="eList"></div></div>
+  <div id="eFolder" style="display:none">
+    <div class="card"><div class="row" style="flex-wrap:nowrap"><button class="ghost" style="flex:0 0 auto" onclick="openSubj(null)">→ رجوع</button><h2 id="fTitle" style="margin:0;flex:1;text-align:center"></h2><button class="ghost" style="flex:0 0 auto" onclick="delSubj()">🗑</button></div></div>
+    <div class="card"><h2>➕ غلطة جديدة</h2>
+      <div class="row" style="margin:4px 0"><button class="cy" onclick="document.getElementById('eImg').click()">📷 صوّر أو اختار صورة السؤال</button></div>
+      <input type="file" id="eImg" accept="image/*" style="display:none" onchange="ocrFile(this.files[0]);this.value=''">
+      <div class="mut" id="ocrSt"></div>
+      <textarea id="eQ" placeholder="الصق نص السؤال، أو صوّره وهيتكتب هنا، وصحّح أي غلطة قبل الحفظ"></textarea>
+      <button class="ghost" id="aiFix" style="display:none;width:100%" onclick="aiFixOcr()">✨ صحّح النص بالذكاء الاصطناعي</button>
+      <textarea id="eA" style="min-height:60px" placeholder="الإجابة الصح / ملاحظتك (اختياري)"></textarea>
+      <button onclick="addErr()" style="width:100%">احفظ الغلطة</button></div>
+    <div class="card"><h2>🔎 أخطاء المادة</h2><button class="cy" style="width:100%;margin-bottom:8px" onclick="randErr()">🎲 راجع غلطة عشوائية</button><div id="randBox"></div><div id="eList"></div></div>
+  </div>
 </section>
 
 
@@ -281,14 +288,6 @@ async function aiSchedule(){
   catch(e){toast('معرفتش أرتبها، جرب تكتبها أوضح أو ضيفها يدوي')}
 }
 // ---------- errors
-function renderErr(){
-  const subs=['الكل',...new Set(errs.map(e=>e.sub))];
-  $('eFilter').innerHTML=subs.map(s=>`<div class="chip ${s===eF?'on':''}" onclick="eF='${s}';renderErr()">${esc(s)}</div>`).join('');
-  const l=errs.filter(e=>eF==='الكل'||e.sub===eF);
-  $('eList').innerHTML=l.length?l.map(e=>`<div class="item" style="display:block"><div class="mut">${esc(e.sub)} · ${new Date(e.at).toLocaleDateString('ar-EG')}</div><div style="margin:4px 0">${esc(e.q)}</div>${e.a?`<div style="color:var(--c2)">✔ ${esc(e.a)}</div>`:''}<button style="margin-top:6px" onclick="delE(${e.at})">🗑</button></div>`).join(''):'<div class="mut">مفيش أخطاء محفوظة</div>';
-}
-function addErr(){const sub=$('eSub').value.trim(),q=$('eQ').value.trim();if(!sub||!q)return toast('اكتب المادة والسؤال');errs.unshift({sub,q,a:$('eA').value.trim(),at:Date.now()});store('errs',errs);$('eQ').value='';$('eA').value='';renderErr();toast('اتحفظت ✅')}
-function delE(at){errs=errs.filter(e=>e.at!==at);store('errs',errs);renderErr()}
 // ---------- ICS export
 function dl(name,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 const stamp=(k,hm)=>k.replace(/-/g,'')+'T'+hm.replace(':','')+'00';
@@ -362,7 +361,6 @@ function toggleFocus(){if(fRun){clearInterval(fRun);fRun=null;$('fBtn').textCont
     if(!fIsBreak){log[todayK()]=(log[todayK()]||0)+fMin;store('log',log);renderStats()}
     alertNow(fIsBreak?'☕ خلصت الراحة':'✅ خلصت الجلسة',fIsBreak?'يلا نرجع نذاكر يا مصطفى':'برافو يا مصطفى! خد راحة 5 دقايق',fIsBreak?'يلا نرجع نذاكر يا مصطفى':'برافو يا مصطفى، خلصت الجلسة. خد راحة خمس دقايق');fLeft=fMin*60;drawFocus()}},250)}
 function resetFocus(){clearInterval(fRun);fRun=null;fLeft=fMin*60;$('fBtn').textContent='▶ ابدأ';drawFocus()}
-function randErr(){if(!errs.length){$('randBox').innerHTML='<div class="mut">مفيش أخطاء لسه</div>';return}const e=errs[Math.floor(Math.random()*errs.length)];$('randBox').innerHTML=`<div class="item" style="display:block"><div class="mut">${esc(e.sub)}</div><div style="margin:6px 0">${esc(e.q)}</div><button class="ghost" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">اكشف الإجابة</button><div style="display:none;color:var(--c2)">${esc(e.a||'مفيش إجابة مسجلة')}</div></div>`}
 
 
 // ---------- OCR (Tesseract.js, free, in the browser)
@@ -377,6 +375,28 @@ async function ocrFile(f){if(!f)return;const st=$('ocrSt');st.innerHTML='<span c
   catch(e){st.textContent='حصلت مشكلة في القراءة. اتأكد من النت وجرب تاني، أو اكتب السؤال.'}}
 async function aiFixOcr(){const t=$('eQ').value.trim();if(!t)return;toast('بصحح...');try{const o=await ai('صحح أخطاء القراءة الآلية (OCR) في النص التالي فقط دون إضافة أو حذف أو حل. حافظ على الأرقام والرموز كما هي ما لم تكن خطأ واضحا. أخرج النص المصحح فقط.',t);$('eQ').value=o.replace(/^```\w*|```$/g,'').trim();toast('اتصحح، راجعه')}catch(e){toast('معرفتش أصحح دلوقتي')}}
 document.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it&&document.getElementById('t-err').classList.contains('on')){ocrFile(it.getAsFile())}});
+
+
+// ---------- subject folders
+let subjects=ld('subjects',null)||['إحصاء','جغرافيا','تاريخ','عربي','إنجليزي','فرنسي'];let curSub=null;
+errs.forEach(e=>{if(e.sub&&!subjects.includes(e.sub))subjects.push(e.sub)});store('subjects',subjects);
+const SUG=['أحياء','كيمياء','فيزياء','فلسفة','علم نفس','جيولوجيا'];
+const ICON={'إحصاء':'📊','تاريخ':'🏛️','جغرافيا':'🌍','أحياء':'🧬','كيمياء':'⚗️','فيزياء':'⚛️','عربي':'📖','إنجليزي':'🔤','فرنسي':'🇫🇷','فلسفة':'💭','علم نفس':'🧠','جيولوجيا':'🪨'};
+function renderErr(){
+  $('eHome').style.display=curSub?'none':'block';$('eFolder').style.display=curSub?'block':'none';
+  if(!curSub){
+    $('folders').innerHTML=subjects.length?subjects.map(n=>`<div class="fold" onclick="openSubj(this.dataset.n)" data-n="${esc(n)}"><div class="ic">${ICON[n]||'📁'}</div><b>${esc(n)}</b><span>${errs.filter(e=>e.sub===n).length} غلطة</span></div>`).join(''):'<div class="mut" style="grid-column:1/3;text-align:center">لسه مفيش فولدرات. اعمل أول فولدر فوق.</div>';
+    const rest=SUG.filter(x=>!subjects.includes(x));$('subjSug').innerHTML=rest.map(x=>`<div class="chip" onclick="$('nSubj').value='${x}';addSubj()">+ ${x}</div>`).join('');
+  }else{
+    $('fTitle').textContent=(ICON[curSub]||'📁')+' '+curSub;
+    const l=errs.filter(e=>e.sub===curSub);
+    $('eList').innerHTML=l.length?l.map((e,i)=>`<div class="item" style="display:block"><div class="mut">#${i+1} · ${new Date(e.at).toLocaleDateString('ar-EG')}</div><div style="margin:4px 0;white-space:pre-wrap">${esc(e.q)}</div>${e.a?`<div style="color:var(--c2);white-space:pre-wrap">✔ ${esc(e.a)}</div>`:''}<button style="margin-top:6px" onclick="delE(${e.at})">🗑</button></div>`).join(''):'<div class="mut">مفيش أخطاء في المادة دي لسه</div>'}}
+function addSubj(){const n=$('nSubj').value.trim();if(!n)return toast('اكتب اسم المادة');if(!subjects.includes(n)){subjects.push(n);store('subjects',subjects)}$('nSubj').value='';renderErr();toast('اتعمل فولدر '+n)}
+function openSubj(n){curSub=n||null;$('randBox').innerHTML='';renderErr();window.scrollTo(0,0)}
+function delSubj(){if(!confirm('تمسح فولدر '+curSub+' وكل أخطائه؟'))return;errs=errs.filter(e=>e.sub!==curSub);subjects=subjects.filter(x=>x!==curSub);store('errs',errs);store('subjects',subjects);openSubj(null)}
+function addErr(){const q=$('eQ').value.trim();if(!curSub||!q)return toast('اكتب السؤال');errs.push({sub:curSub,q,a:$('eA').value.trim(),at:Date.now()});store('errs',errs);$('eQ').value='';$('eA').value='';$('ocrSt').textContent='';$('aiFix').style.display='none';renderErr();toast('اتحفظت ✅')}
+function delE(at){errs=errs.filter(e=>e.at!==at);store('errs',errs);renderErr()}
+function randErr(){const l=errs.filter(e=>e.sub===curSub);if(!l.length){$('randBox').innerHTML='<div class="mut">مفيش أخطاء لسه</div>';return}const e=l[Math.floor(Math.random()*l.length)];$('randBox').innerHTML=`<div class="item" style="display:block"><div style="margin:6px 0;white-space:pre-wrap">${esc(e.q)}</div><button class="ghost" onclick="this.nextElementSibling.style.display='block';this.style.display='none'">اكشف الإجابة</button><div style="display:none;color:var(--c2);white-space:pre-wrap">${esc(e.a||'مفيش إجابة مسجلة')}</div></div>`}
 
 // ---------- init
 $('topicTxt').textContent=topic;renderStats();drawFocus();notifState();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer().then(syncPush);tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);setInterval(syncPush,3600e3);
