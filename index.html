@@ -305,7 +305,7 @@ const inDay=(x,d)=>onDow(x,d)||x.date===dayKeyOf(d);
 function renderWeek(){const t=new Date().getDay();
   $('wkTabs').innerHTML=ORD.map(d=>`<button class="${d===wkSel?'on':''} ${d===t?'td':''}" onclick="wkSel=${d};renderWeek()">${SH[d]}<b>${tasks.filter(x=>inDay(x,d)).length}</b></button>`).join('');
   const AL=tasks.filter(x=>inDay(x,wkSel)).sort((a,b)=>a.time.localeCompare(b.time)),L=AL.filter(x=>!x.tch),TL=AL.filter(x=>x.tch);
-  $('wkList').innerHTML=`<div class="wkh"><b>${DN[wkSel]}${wkSel===t?' · النهارده':''}</b><span class="mut">${L.length} مهام</span></div>`+(L.length?L.map((x,i)=>`<div class="item"><div class="t">${x.nt?(i+1):fmt12(x.time)}</div><div class="x">${esc(x.title)}${x.dur?' <span class="mut">· '+x.dur+'</span>':''}</div><button onclick="delT(${x.id})">🗑</button></div>`).join(''):'<div class="mut">يوم فاضي</div>')+`<div class="tds">👨‍🏫 دروس الأساتذة</div>`+(TL.length?TL.map(x=>`<div class="item"><div class="t">${x.nt?'•':fmt12(x.time)}</div><div class="x">${esc(x.title)}</div><button onclick="delT(${x.id})">🗑</button></div>`).join(''):'<div class="mut">لسه مفيش دروس، هتتضاف قريب</div>')}
+  $('wkList').innerHTML=`<div class="wkh"><b>${DN[wkSel]}${wkSel===t?' · النهارده':''}</b><span class="mut">${L.length} مهام</span></div>`+(L.length?L.map((x,i)=>`<div class="item"><div class="t">${x.nt?'•':fmt12(x.time)}</div><div class="x">${esc(x.title)}${x.dur?' <span class="mut">· '+x.dur+'</span>':''}</div><button onclick="delT(${x.id})">🗑</button></div>`).join(''):'<div class="mut">يوم فاضي</div>')+`<div class="tds">👨‍🏫 دروس الأساتذة</div>`+(TL.length?TL.map(x=>`<div class="item"><div class="t">${x.nt?'•':fmt12(x.time)}</div><div class="x">${esc(x.title)}</div><button onclick="delT(${x.id})">🗑</button></div>`).join(''):'<div class="mut">لسه مفيش دروس، هتتضاف قريب</div>')}
 function dueToday(x){return dueOn(x,todayK())}
 function renderTasks(){
   const tk=todayK();const list=tasks.filter(dueToday).sort((a,b)=>a.time.localeCompare(b.time));
@@ -482,8 +482,9 @@ document.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||
 
 
 // ---------- subject folders
-let subjects=ld('subjects',null)||['إحصاء','جغرافيا','تاريخ','عربي','إنجليزي','فرنسي'];let curSub=null;
-errs.forEach(e=>{if(e.sub&&!subjects.includes(e.sub))subjects.push(e.sub)});store('subjects',subjects);
+const CANON={'فرنسي':'فرنساوي'},ALIAS={'فرنساوي':['فرنسي']};const canon=s=>CANON[s]||s;
+let subjects=[...new Set((ld('subjects',null)||['إحصاء','جغرافيا','تاريخ','عربي','إنجليزي','فرنسي']).map(canon))];let curSub=null;
+errs.forEach(e=>{if(e.sub){e.sub=canon(e.sub);if(!subjects.includes(e.sub))subjects.push(e.sub)}});store('subjects',subjects);store('errs',errs);
 const SUG=['أحياء','كيمياء','فيزياء','فلسفة','علم نفس','جيولوجيا'];
 const ICON={'إحصاء':'📊','تاريخ':'🏛️','جغرافيا':'🌍','أحياء':'🧬','كيمياء':'⚗️','فيزياء':'⚛️','عربي':'📖','إنجليزي':'🔤','فرنسي':'🇫🇷','فلسفة':'💭','علم نفس':'🧠','جيولوجيا':'🪨'};
 function renderErr(){
@@ -577,8 +578,8 @@ setInterval(exTick,1000);document.addEventListener('visibilitychange',()=>{if(!d
 function setExam2(v){exam=v||'';store('exam',exam);renderStats();renderToday();if(v)toast('اتحفظ')}
 function renderProg(){const el=$('progPage');if(!el)return;
   const wk=tasks.filter(x=>x.rep==='weekly'&&!x.tch);
-  const subAll=[...new Set([...(subjects||[]),...(bl||[]).map(x=>x.sub||''),...errs.map(e=>e.sub||''),...wk.map(x=>String(x.title).split('·')[0].trim())])].filter(Boolean);
-  const sub=subAll.map(s=>{const l=wk.filter(x=>x.title.includes(s)),dn=l.filter(x=>Object.values(x.done||{}).some(Boolean)).length,er=errs.filter(e=>e.sub===s||(s==='فرنساوي'&&e.sub==='فرنسي')).length;return{s,t:l.length,dn,er}});
+  const subAll=[...new Set([...(subjects||[]),...(bl||[]).map(x=>x.sub||''),...errs.map(e=>e.sub||''),...wk.map(x=>String(x.title).split('·')[0].trim())].map(canon))].filter(Boolean);
+  const sub=subAll.map(s=>{const l=wk.filter(x=>[s,...(ALIAS[s]||[])].some(a=>x.title.includes(a))),dn=l.filter(x=>Object.values(x.done||{}).some(Boolean)).length,er=errs.filter(e=>e.sub===s||(s==='فرنساوي'&&e.sub==='فرنسي')).length;return{s,t:l.length,dn,er}});
   const d7=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5),k=dkey(d);return{n:SH[d.getDay()],st:tasks.filter(x=>x.done&&x.done[k]).length,mn:log[k]||0}});
   const mx=Math.max(1,...d7.map(x=>x.st)),mm=Math.max(1,...d7.map(x=>x.mn)),tD=sub.reduce((a,x)=>a+x.dn,0),tT=sub.reduce((a,x)=>a+x.t,0),wm=d7.reduce((a,x)=>a+x.mn,0);
   el.innerHTML=`${examBig()}<div class="card"><h2>📈 تقدمي</h2><div class="pgrid"><div><b>${streak()}</b><span class="mut">يوم متتالي 🔥</span></div><div><b>${d7.reduce((a,x)=>a+x.st,0)}</b><span class="mut">مهمة الأسبوع</span></div><div><b>${Math.floor(wm/60)}:${pad(wm%60)}</b><span class="mut">ساعات تركيز</span></div></div></div>
@@ -598,6 +599,7 @@ function nightCard(){const tk=todayK(),tm=dkey(new Date(Date.now()+864e5)),o=TD(
   ${left.length?`<div class="mut" style="margin-top:10px">لسه ماخلصتش (هتتنقل لبكره): ${left.map(x=>esc(x.title)).join('، ')}</div>`:'<div class="mut" style="margin-top:10px">خلصت كل دروس النهارده، برافو 👏</div>'}
   <div class="mut" style="margin-top:10px">⭐ اختار أهم حاجة لبكره:</div><div class="chips">${chips}</div>${pick[tm]?`<div class="mut">اخترت: <b>${esc(pick[tm])}</b></div>`:''}</div>`}
 let bl=ld('bl',null),blSkip=ld('blskip',{});const BLH=1.75;
+if(bl){let bc=0;bl.forEach(x=>{const c=canon(x.sub||'');if(c!==x.sub){x.sub=c;bc=1}});if(bc)store('bl',bl)}
 if(!bl){bl=[['عربي','محاضرة 1'],['عربي','محاضرة 2'],['عربي','محاضرة 3'],['تاريخ','درس متراكم'],['جغرافيا','درس متراكم 1'],['جغرافيا','درس متراكم 2']].map((a,i)=>({id:i+1,sub:a[0],title:a[1],h:BLH,done:0})).concat([{id:7,sub:'فرنساوي',title:'المنهج كله من الأول',big:1,n:null,done:0},{id:8,sub:'إنجليزي',title:'المنهج كله من الأول',big:1,n:null,done:0}]);store('bl',bl)}
 function blMig(){if(ld('mig_bl',0)||!ctlDone.includes('w1-2-1'))return;const T=['عربي: محاضرة 1','عربي: محاضرة 2','عربي: محاضرة 3','تاريخ: درس','جغرافيا: درس 2'];tasks=tasks.filter(x=>!(x.rep==='weekly'&&!x.tch&&T.includes(x.title)));store('tasks',tasks);store('mig_bl',1)}
 function blTog(id){const x=bl.find(a=>a.id==id);if(!x)return;if(x.big&&x.n>0){x.n--;if(x.n<=0)x.done=1}else x.done=x.done?0:1;store('bl',bl);renderBl();renderToday()}
