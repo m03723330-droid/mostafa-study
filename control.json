@@ -1,1 +1,7 @@
-{"ops":[]}
+{"ops":[
+{"id":"plan-20261207-1-stat","op":"addTask","title":"إحصاء","date":"2026-12-07","notime":1},
+{"id":"plan-20261207-2-geo","op":"addTask","title":"جغرافيا","date":"2026-12-07","notime":1},
+{"id":"plan-20261207-3-hist","op":"addTask","title":"تاريخ","date":"2026-12-07","notime":1},
+{"id":"plan-20261208-4-fr","op":"addTask","title":"فرنساوي","date":"2026-12-08","notime":1},
+{"id":"plan-20261208-5-en","op":"addTask","title":"إنجليزي","date":"2026-12-08","notime":1}
+]}
