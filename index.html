@@ -300,9 +300,11 @@ const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','�
 const dowOf=k=>new Date(k+'T12:00:00').getDay();const dueOn=(x,k)=>x.rep==='daily'||x.date===k||(x.rep==='weekly'&&x.dow===dowOf(k));
 const nextDate=w=>{const d=new Date();while(d.getDay()!==w)d.setDate(d.getDate()+1);return dkey(d)};
 const onDow=(x,d)=>x.rep==='daily'||(x.rep==='weekly'&&x.dow===d);
+const dayKeyOf=d=>{const t=new Date().getDay();return dkey(new Date(Date.now()+(d-t)*864e5))};
+const inDay=(x,d)=>onDow(x,d)||x.date===dayKeyOf(d);
 function renderWeek(){const t=new Date().getDay();
-  $('wkTabs').innerHTML=ORD.map(d=>`<button class="${d===wkSel?'on':''} ${d===t?'td':''}" onclick="wkSel=${d};renderWeek()">${SH[d]}<b>${tasks.filter(x=>onDow(x,d)).length}</b></button>`).join('');
-  const AL=tasks.filter(x=>onDow(x,wkSel)).sort((a,b)=>a.time.localeCompare(b.time)),L=AL.filter(x=>!x.tch),TL=AL.filter(x=>x.tch);
+  $('wkTabs').innerHTML=ORD.map(d=>`<button class="${d===wkSel?'on':''} ${d===t?'td':''}" onclick="wkSel=${d};renderWeek()">${SH[d]}<b>${tasks.filter(x=>inDay(x,d)).length}</b></button>`).join('');
+  const AL=tasks.filter(x=>inDay(x,wkSel)).sort((a,b)=>a.time.localeCompare(b.time)),L=AL.filter(x=>!x.tch),TL=AL.filter(x=>x.tch);
   $('wkList').innerHTML=`<div class="wkh"><b>${DN[wkSel]}${wkSel===t?' · النهارده':''}</b><span class="mut">${L.length} مهام</span></div>`+(L.length?L.map((x,i)=>`<div class="item"><div class="t">${x.nt?(i+1):fmt12(x.time)}</div><div class="x">${esc(x.title)}${x.dur?' <span class="mut">· '+x.dur+'</span>':''}</div><button onclick="delT(${x.id})">🗑</button></div>`).join(''):'<div class="mut">يوم فاضي</div>')+`<div class="tds">👨‍🏫 دروس الأساتذة</div>`+(TL.length?TL.map(x=>`<div class="item"><div class="t">${x.nt?'•':fmt12(x.time)}</div><div class="x">${esc(x.title)}</div><button onclick="delT(${x.id})">🗑</button></div>`).join(''):'<div class="mut">لسه مفيش دروس، هتتضاف قريب</div>')}
 function dueToday(x){return dueOn(x,todayK())}
 function renderTasks(){
