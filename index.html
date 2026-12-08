@@ -151,6 +151,7 @@ input,textarea,select{background:#151311!important;color:var(--tx)!important;bor
 .sect2{font-size:13.5px;color:var(--mut);margin:14px 0 8px}
 .foot{text-align:center;font-size:13px;color:#7a7168;padding:16px 0 4px}
 .more{display:flex;flex-wrap:wrap;gap:8px}
+.toast{bottom:86px!important;top:auto!important;z-index:50;background:#241e19!important;border:1px solid rgba(216,180,140,.5)!important;color:#f2ebe2!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important}
 @media(min-width:760px){
   main{max-width:none!important;padding:18px 26px 120px!important}
   .mm{height:calc(100vh - 300px)!important;min-height:460px}
@@ -187,6 +188,9 @@ input,textarea,select{background:#151311!important;color:var(--tx)!important;bor
 .lcard .lnum{width:26px;height:26px;border-radius:50%;background:#2a241e;color:#d8b48c;font-size:13px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .lcard .lname{flex:1;font-size:16px;line-height:1.5}
 .lcard .lch{font-style:normal;font-size:11.5px;color:#7a7168}
+.lcard.plan{opacity:.92}
+.lcard.plan .lnum{background:transparent;border:1px dashed #4a4139;color:#a99f94}
+.itxt{min-height:24px}
 .lcard .lar{color:#6f665d;font-size:20px;line-height:1}
 .mmwrap{margin-top:4px}
 .mmbar{display:flex;gap:6px;margin-bottom:8px}
@@ -309,9 +313,7 @@ body.bell{animation:bellflash 1.8s ease}
     <div id="nbList"></div>
     <div class="card" id="nbFormCard" style="display:none"><h2 id="nbFormTitle">➕ درس جديد</h2>
       <div class="mut">اسم الدرس</div><input id="nbLes" placeholder="مثال: الدرس الأول - النسبة والتناسب">
-      <div class="mut">ملخص الدرس</div><textarea id="nbSum" placeholder="اللي فهمته من الدرس في سطور"></textarea>
-      <div class="mut">المستر قال مهم</div><textarea id="nbImp" style="min-height:80px" placeholder="النقط اللي المستر قال عليها مهم"></textarea>
-      <div class="row" style="margin-top:8px"><button onclick="nbSave()" style="flex:1">احفظ الدرس</button><button class="ghost" onclick="nbCancel()">إلغاء</button></div></div>
+      <div class="row" style="margin-top:8px"><button onclick="nbSave()" style="flex:1">افتح الدرس</button><button class="ghost" onclick="nbCancel()">إلغاء</button></div></div>
     <div class="card" id="nbAddCard"><button style="width:100%" onclick="nbNew()">➕ ضيف درس للمادة دي</button></div>
   </div>
 </section>
@@ -689,6 +691,11 @@ function mmDel(){const e=mmCur();if(!e)return;const m=mmGet(e);
   if(n.root)return toast('عقدة الدرس مش بتتمسح');
   m.nodes=m.nodes.filter(x=>x.id!==mmSel);m.links=(m.links||[]).filter(l=>l.a!==mmSel&&l.b!==mmSel);
   mmSel=null;store('nb',nb);renderNb()}
+function impEdit(){const e=nb.find(x=>x.id===nbOpen);const el=$('impTxt');if(!e||!el)return;
+  if(!e.imp)el.textContent='';el.contentEditable='true';el.focus();
+  try{const r=document.createRange();r.selectNodeContents(el);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}catch(x){}
+  const fin=()=>{el.contentEditable='false';e.imp=(el.textContent||'').trim();store('nb',nb);renderNb()};
+  el.addEventListener('blur',fin,{once:true})}
 function mmLinkStart(){if(!mmSel)return toast('دوس على عقدة تختارها الأول');
   mmLinkMode=mmLinkMode?0:1;const b=$('mmLinkBtn');if(b)b.classList.toggle('on',!!mmLinkMode);
   const h=$('mmhint');if(h)h.textContent=mmLinkMode?'دوس على العقدة التانية عشان توصّلهم':'اسحب أي عقدة تحرّكها. دوس عليها تختارها، وبعدين استخدم الزرار.'}
@@ -713,18 +720,26 @@ function renderNb(){const el=$('nbList');if(!el)return;
           <div class="mm" id="mm"><svg class="mmlinks" id="mmlinks"></svg>${mmGet(e).nodes.map(n=>`<div class="mmn${n.root?' root':''}${mmSel===n.id?' sel':''}" data-id="${n.id}" style="left:${n.x==null?'50%':n.x+'px'};top:${n.y==null?'50%':n.y+'px'}">${esc(n.txt)}</div>`).join('')}</div>
           <div class="mmhint" id="mmhint">اسحب أي عقدة تحرّكها. دوس عليها تختارها، وبعدين استخدم الزرار.</div></div>
         <div class="rule"></div>
-        <div class="imp"><div class="ilbl">⭐ المستر قال مهم</div>${e.imp?`<div class="itxt">${esc(e.imp)}</div>`:'<div class="mut">لسه مفيش حاجات المستر قال عليها.</div>'}</div>
+        <div class="imp"><div class="ilbl">⭐ المستر قال مهم <span style="cursor:pointer;float:left" onclick="impEdit()">✏️</span></div><div class="itxt" id="impTxt">${e.imp?esc(e.imp):'<span class="mut">دوس ✏️ واكتب اللي المستر قال عليه</span>'}</div></div>
         <div class="row" style="margin-top:14px"><button class="ghost" style="width:100%" onclick="nbDel(${e.id})">🗑 امسح الدرس</button></div></div>`;
       mmBind();return}}
-  el.innerHTML=l.length?l.map((e,i)=>`<div class="lcard" onclick="nbOpen=${e.id};renderNb()"><span class="lnum">${i+1}</span><span class="lname">${esc(e.lesson)}</span>${e.sum?'':(e.imp?'<em class="lch">⭐</em>':'<em class="lch">مفيش ملخص</em>')}<span class="lar">‹</span></div>`).join(''):'<div class="card"><div class="mut">لسه مفيش دروس في المادة دي. ضيف أول درس من تحت.</div></div>'}
+  const plan=[];tasks.filter(t=>t.rep==='weekly'&&!t.tch).forEach(t=>{const ti=String(t.title),s0=canon(ti.split('·')[0].trim()),les=ti.split('·').slice(1).join('·').trim()||ti;
+    if(s0===curSub&&!l.some(x=>x.lesson===les)&&!plan.includes(les))plan.push(les)});
+  el.innerHTML=(l.length||plan.length)?l.map((e,i)=>`<div class="lcard" onclick="nbOpen=${e.id};renderNb()"><span class="lnum">${i+1}</span><span class="lname">${esc(e.lesson)}</span>${e.sum||e.imp?'':'<em class="lch">افتح وابدأ</em>'}<span class="lar">‹</span></div>`).join('')
+    +plan.map(p=>`<div class="lcard plan" data-les="${esc(p)}" onclick="nbOpenPlanned(this.dataset.les)"><span class="lnum">•</span><span class="lname">${esc(p)}</span><em class="lch">من الخطة</em><span class="lar">‹</span></div>`).join('')
+    :'<div class="card"><div class="mut">لسه مفيش دروس في المادة دي. ضيف أول درس من تحت.</div></div>'}
+function nbOpenPlanned(les){let e=nb.find(x=>x.sub===curSub&&x.lesson===les);
+  if(!e){e={id:Date.now(),sub:curSub,lesson:les,sum:'',imp:'',at:Date.now()};nb.push(e);store('nb',nb)}
+  nbOpen=e.id;mmSel=null;renderNb();window.scrollTo(0,0)}
 function nbNew(){nbEdit=null;nbClear();const c=$('nbFormCard');if(c){c.style.display='block';c.scrollIntoView({block:'center'})}$('nbLes').focus()}
-function nbClear(){['nbLes','nbSum','nbImp'].forEach(id=>{const e=$(id);if(e)e.value=''});nbEdit=null;const t=$('nbFormTitle');if(t)t.textContent='➕ درس جديد'}
-function nbLoad(id){const e=nb.find(x=>x.id===id);if(!e)return;nbEdit=id;const c=$('nbFormCard');if(c)c.style.display='block';$('nbLes').value=e.lesson||'';$('nbSum').value=e.sum||'';$('nbImp').value=e.imp||'';$('nbFormTitle').textContent='✏️ تعديل الدرس';if(c)c.scrollIntoView({block:'center'})}
+function nbClear(){['nbLes'].forEach(id=>{const e=$(id);if(e)e.value=''});nbEdit=null;const t=$('nbFormTitle');if(t)t.textContent='➕ درس جديد'}
+function nbLoad(id){const e=nb.find(x=>x.id===id);if(!e)return;nbEdit=id;const c=$('nbFormCard');if(c)c.style.display='block';$('nbLes').value=e.lesson||'';$('nbFormTitle').textContent='✏️ تعديل الدرس';if(c)c.scrollIntoView({block:'center'})}
 function nbCancel(){const c=$('nbFormCard');if(c)c.style.display='none';nbClear();toast('اتلغى')}
 function nbSave(){const les=$('nbLes').value.trim();if(!les)return toast('اكتب اسم الدرس');
-  const rec={lesson:les,sum:$('nbSum').value.trim(),imp:$('nbImp').value.trim()};
-  if(nbEdit){const i=nb.findIndex(x=>x.id===nbEdit);if(i>=0)nb[i]=Object.assign({},nb[i],rec)}else{nb.push(Object.assign({id:Date.now(),sub:curSub,at:Date.now()},rec))}
-  store('nb',nb);nbOpen=nbEdit||null;nbClear();const c=$('nbFormCard');if(c)c.style.display='none';renderNb();renderErr();toast('اتحفظ الدرس')}
+  let id=nbEdit;
+  if(nbEdit){const i=nb.findIndex(x=>x.id===nbEdit);if(i>=0)nb[i]=Object.assign({},nb[i],{lesson:les})}
+  else{id=Date.now();nb.push({id:id,sub:curSub,at:Date.now(),lesson:les,sum:'',imp:''})}
+  store('nb',nb);nbOpen=id;nbClear();const c=$('nbFormCard');if(c)c.style.display='none';renderNb();renderErr();toast('افتح الخريطة وابدأ')}
 function nbDel(id){if(!confirm('تمسح الدرس ده؟'))return;nb=nb.filter(x=>x.id!==id);store('nb',nb);nbOpen=null;renderNb();renderErr();toast('اتمسح')}
 function addSubj(){const n=$('nSubj').value.trim();if(!n)return toast('اكتب اسم المادة');if(!subjects.includes(n)){subjects.push(n);store('subjects',subjects)}$('nSubj').value='';renderErr();toast('اتعمل فولدر '+n)}
 function openSubj(n){curSub=n||null;nbOpen=null;mmSel=null;mmLinkMode=0;const c=$('nbFormCard');if(c)c.style.display='none';renderErr();window.scrollTo(0,0)}
