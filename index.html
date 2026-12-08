@@ -178,6 +178,19 @@ input,textarea,select{background:#151311!important;color:var(--tx)!important;bor
 .lcard .lname{flex:1;font-size:16px;line-height:1.5}
 .lcard .lch{font-style:normal;font-size:11.5px;color:#7a7168}
 .lcard .lar{color:#6f665d;font-size:20px;line-height:1}
+.mmwrap{margin-top:4px}
+.mmbar{display:flex;gap:6px;margin-bottom:8px}
+.mmbar .mmb{flex:1;background:#241f1a;border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:11px 2px;font-size:12px;font-family:inherit}
+.mmbar .mmb.on{background:#d8b48c;color:#231d17;border-color:#d8b48c}
+.mm{position:relative;height:420px;background:#15120f;border:1px solid var(--bd);border-radius:16px;overflow:hidden;touch-action:none;background-image:linear-gradient(#1d1915 1px,transparent 1px);background-size:100% 26px}
+.mmlinks{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.mmn{position:absolute;transform:translate(-50%,-50%);max-width:46%;background:#221c17;border:1px solid #3a332c;border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.5;color:var(--tx);text-align:center;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.mmn.root{background:#d8b48c;color:#231d17;border-color:#d8b48c;font-weight:700;font-size:14px;max-width:56%}
+.mmn.sel{outline:2px solid #e8c9a0;outline-offset:2px}
+.mmn[contenteditable="true"]{background:#2b241d;cursor:text;outline:2px solid #e8c9a0;outline-offset:2px}
+.mmhint{font-size:11.5px;color:#7a7168;margin-top:8px;text-align:center;line-height:1.6}
+.rule{height:1px;background:#2a241e;margin:18px 0 4px;position:relative}
+
 .blk{margin-top:14px}
 .blbl{font-size:12.5px;color:var(--mut);margin-bottom:6px}
 .lesson{white-space:pre-wrap;line-height:2;font-size:16.5px;color:var(--tx)}
@@ -599,7 +612,63 @@ function renderErr(){
   }
   fillSubs();renderNb();}
 function fillSubs(){const d=document.getElementById('subs');if(!d)return;const all=[...new Set([...(subjects||[]),...SUG])];d.innerHTML=all.map(s=>'<option value="'+esc(s)+'">').join('')}
-let nbOpen=null;
+let nbOpen=null,mmSel=null,mmLinkMode=0;
+const mmId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function mmCur(){const e=nb.find(x=>x.id===nbOpen);return e||null}
+function mmSplit(t){const out=[];String(t||'').split(/\n+/).forEach(l=>{l=l.trim();if(!l)return;if(l.length>110){l.split(/(?<=[.!؟])\s+/).forEach(x=>{x=x.trim();if(x)out.push(x)})}else out.push(l)});return out.slice(0,9)}
+function mmGet(e){if(!e.map||!e.map.nodes||!e.map.nodes.length){e.map={nodes:[{id:'r',txt:e.lesson,root:1,x:50,y:12}],links:[],src:''}}
+  const m=e.map;if((e.sum||'')!==(m.src||'')){const rid=(m.nodes.find(n=>n.root)||{}).id;m.links=m.links||[];
+    mmSplit(e.sum).forEach(t=>{if(!m.nodes.some(n=>n.txt===t)){const nid=mmId();m.nodes.push({id:nid,txt:t,x:null,y:null});if(rid&&!m.links.some(l=>(l.a===rid&&l.b===nid)||(l.a===nid&&l.b===rid)))m.links.push({a:rid,b:nid})}});m.src=e.sum||''}
+  mmLayout(m);return m}
+function mmLayout(m){const kids=m.nodes.filter(n=>!n.root),root=m.nodes.find(n=>n.root)||m.nodes[0];
+  if(root&&root.x==null){root.x=50;root.y=12}
+  kids.forEach((n,i)=>{if(n.x==null||n.y==null){n.x=i%2?72:28;n.y=30+Math.floor(i/2)*16}});}
+function mmBind(){const cv=$('mm');if(!cv)return;mmDraw();
+  cv.querySelectorAll('.mmn').forEach(el=>{el.addEventListener('pointerdown',ev=>{
+    if(el.isContentEditable)return;ev.preventDefault();
+    try{el.setPointerCapture(ev.pointerId)}catch(e){}
+    const e2=mmCur();if(!e2)return;const m=mmGet(e2),n=m.nodes.find(x=>x.id===el.dataset.id);if(!n)return;
+    const r=cv.getBoundingClientRect(),sx=ev.clientX,sy=ev.clientY,ox=n.x,oy=n.y;let moved=0;
+    const mv=ev2=>{const dx=(ev2.clientX-sx)/r.width*100,dy=(ev2.clientY-sy)/r.height*100;
+      if(Math.abs(dx)+Math.abs(dy)>0.8)moved=1;
+      n.x=Math.min(90,Math.max(10,ox+dx));n.y=Math.min(93,Math.max(7,oy+dy));
+      el.style.left=n.x+'%';el.style.top=n.y+'%';mmDraw()};
+    const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+      if(moved){store('nb',nb)}else{mmTap(n.id)}};
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})})}
+function mmDraw(){const cv=$('mm'),sv=$('mmlinks');if(!cv||!sv)return;const e=mmCur();if(!e)return;const m=e.map;
+  const W=cv.clientWidth,H=cv.clientHeight;sv.setAttribute('viewBox','0 0 '+W+' '+H);
+  const pos=id=>{const n=m.nodes.find(x=>x.id===id);return n?{x:(n.x==null?50:n.x)/100*W,y:(n.y==null?50:n.y)/100*H}:null};
+  sv.innerHTML=(m.links||[]).map(l=>{const a=pos(l.a),b=pos(l.b);if(!a||!b)return '';
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2-16;return '<path d="M'+a.x+' '+a.y+' Q'+mx+' '+my+' '+b.x+' '+b.y+'" fill="none" stroke="#4a4139" stroke-width="1.5"/>'}).join('')}
+function mmTap(id){const e=mmCur();if(!e)return;const m=mmGet(e);
+  if(mmLinkMode&&mmSel&&mmSel!==id){const dup=(m.links||[]).some(l=>(l.a===mmSel&&l.b===id)||(l.a===id&&l.b===mmSel));
+    if(!dup)m.links=(m.links||[]).concat([{a:mmSel,b:id}]);mmLinkMode=0;store('nb',nb)}
+  mmSel=id;renderNb()}
+function mmAdd(){const e=mmCur();if(!e)return;const m=mmGet(e);
+  if(m.nodes.length>=10)return toast('خلاص كفاية عقد');
+  const n={id:mmId(),txt:'نقطة جديدة',x:null,y:null};m.nodes.push(n);mmLayout(m);
+  const from=mmSel&&m.nodes.some(x=>x.id===mmSel)?mmSel:((m.nodes.find(x=>x.root)||{}).id);
+  if(from){m.links=m.links||[];if(!m.links.some(l=>(l.a===from&&l.b===n.id)||(l.a===n.id&&l.b===from)))m.links.push({a:from,b:n.id})}
+  mmSel=n.id;store('nb',nb);renderNb();setTimeout(()=>mmEdit(),80)}
+function mmDel(){const e=mmCur();if(!e)return;const m=mmGet(e);
+  if(!mmSel)return toast('دوس على عقدة تختارها الأول');
+  const n=m.nodes.find(x=>x.id===mmSel);if(!n)return;
+  if(n.root)return toast('عقدة الدرس مش بتتمسح');
+  m.nodes=m.nodes.filter(x=>x.id!==mmSel);m.links=(m.links||[]).filter(l=>l.a!==mmSel&&l.b!==mmSel);
+  mmSel=null;store('nb',nb);renderNb()}
+function mmLinkStart(){if(!mmSel)return toast('دوس على عقدة تختارها الأول');
+  mmLinkMode=mmLinkMode?0:1;const b=$('mmLinkBtn');if(b)b.classList.toggle('on',!!mmLinkMode);
+  const h=$('mmhint');if(h)h.textContent=mmLinkMode?'دوس على العقدة التانية عشان توصّلهم':'اسحب أي عقدة تحرّكها. دوس عليها تختارها، وبعدين استخدم الزرار.'}
+function mmEdit(){const cv=$('mm');if(!cv)return;const e=mmCur();if(!e)return;const m=mmGet(e);
+  const id=mmSel||((m.nodes.find(n=>n.root)||{}).id);if(!id)return;
+  const el=cv.querySelector('.mmn[data-id="'+id+'"]');if(!el)return;
+  el.contentEditable='true';el.focus();
+  try{const r=document.createRange();r.selectNodeContents(el);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}catch(x){}
+  const fin=()=>{el.contentEditable='false';const t=(el.textContent||'').trim(),n=m.nodes.find(x=>x.id===id);
+    if(n){if(t)n.txt=t;else if(!n.root)m.nodes=m.nodes.filter(x=>x.id!==id)}
+    store('nb',nb);renderNb()};
+  el.addEventListener('blur',fin,{once:true})}
 function renderNb(){const el=$('nbList');if(!el)return;
   const l=nb.filter(x=>x.sub===curSub).sort((a,b)=>(a.at||0)-(b.at||0));
   if(nbOpen){const e=nb.find(x=>x.id===nbOpen);
@@ -607,10 +676,14 @@ function renderNb(){const el=$('nbList');if(!el)return;
     else{const i=l.findIndex(x=>x.id===nbOpen)+1;
       el.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap;margin:0"><button class="ghost" style="flex:0 0 auto" onclick="nbOpen=null;renderNb()">→ رجوع</button><span class="mut" style="flex:1;text-align:center">الدرس ${i}</span><button class="ghost" style="flex:0 0 auto" onclick="nbLoad(${e.id})">✏️</button></div>
         <h2 style="margin:14px 0 2px;line-height:1.6">${esc(e.lesson)}</h2>
-        <div class="blk"><div class="blbl">ملخص الدرس</div>${e.sum?`<div class="lesson">${esc(e.sum)}</div>`:'<div class="mut">لسه مفيش ملخص مكتوب.</div>'}</div>
+        <div class="blbl">خريطة الدرس</div>
+        <div class="mmwrap"><div class="mmbar"><button class="mmb" onclick="mmAdd()">➕ عقدة</button><button class="mmb" id="mmLinkBtn" onclick="mmLinkStart()">🔗 وصّل</button><button class="mmb" onclick="mmDel()">🗑 امسح</button><button class="mmb" onclick="mmEdit()">✏️ اكتب</button></div>
+          <div class="mm" id="mm"><svg class="mmlinks" id="mmlinks"></svg>${mmGet(e).nodes.map(n=>`<div class="mmn${n.root?' root':''}${mmSel===n.id?' sel':''}" data-id="${n.id}" style="left:${n.x==null?50:n.x}%;top:${n.y==null?50:n.y}%">${esc(n.txt)}</div>`).join('')}</div>
+          <div class="mmhint" id="mmhint">اسحب أي عقدة تحرّكها. دوس عليها تختارها، وبعدين استخدم الزرار.</div></div>
+        <div class="rule"></div>
         <div class="imp"><div class="ilbl">⭐ المستر قال مهم</div>${e.imp?`<div class="itxt">${esc(e.imp)}</div>`:'<div class="mut">لسه مفيش حاجات المستر قال عليها.</div>'}</div>
         <div class="row" style="margin-top:14px"><button class="ghost" style="width:100%" onclick="nbDel(${e.id})">🗑 امسح الدرس</button></div></div>`;
-      return}}
+      mmBind();return}}
   el.innerHTML=l.length?l.map((e,i)=>`<div class="lcard" onclick="nbOpen=${e.id};renderNb()"><span class="lnum">${i+1}</span><span class="lname">${esc(e.lesson)}</span>${e.sum?'':(e.imp?'<em class="lch">⭐</em>':'<em class="lch">مفيش ملخص</em>')}<span class="lar">‹</span></div>`).join(''):'<div class="card"><div class="mut">لسه مفيش دروس في المادة دي. ضيف أول درس من تحت.</div></div>'}
 function nbNew(){nbEdit=null;nbClear();const c=$('nbFormCard');if(c){c.style.display='block';c.scrollIntoView({block:'center'})}$('nbLes').focus()}
 function nbClear(){['nbLes','nbSum','nbImp'].forEach(id=>{const e=$(id);if(e)e.value=''});nbEdit=null;const t=$('nbFormTitle');if(t)t.textContent='➕ درس جديد'}
@@ -622,7 +695,7 @@ function nbSave(){const les=$('nbLes').value.trim();if(!les)return toast('اكت
   store('nb',nb);nbOpen=nbEdit||null;nbClear();const c=$('nbFormCard');if(c)c.style.display='none';renderNb();renderErr();toast('اتحفظ الدرس')}
 function nbDel(id){if(!confirm('تمسح الدرس ده؟'))return;nb=nb.filter(x=>x.id!==id);store('nb',nb);nbOpen=null;renderNb();renderErr();toast('اتمسح')}
 function addSubj(){const n=$('nSubj').value.trim();if(!n)return toast('اكتب اسم المادة');if(!subjects.includes(n)){subjects.push(n);store('subjects',subjects)}$('nSubj').value='';renderErr();toast('اتعمل فولدر '+n)}
-function openSubj(n){curSub=n||null;nbOpen=null;const c=$('nbFormCard');if(c)c.style.display='none';renderErr();window.scrollTo(0,0)}
+function openSubj(n){curSub=n||null;nbOpen=null;mmSel=null;mmLinkMode=0;const c=$('nbFormCard');if(c)c.style.display='none';renderErr();window.scrollTo(0,0)}
 function delSubj(){if(!confirm('تمسح مادة '+curSub+' وكل دروسها؟'))return;errs=errs.filter(e=>e.sub!==curSub);subjects=subjects.filter(x=>x!==curSub);store('errs',errs);store('subjects',subjects);openSubj(null)}
 function addErr(){const q=$('eQ').value.trim();if(!curSub||!q)return toast('اكتب السؤال');errs.push({sub:curSub,q,a:$('eA').value.trim(),at:Date.now()});store('errs',errs);$('eQ').value='';$('eA').value='';$('ocrSt').textContent='';$('aiFix').style.display='none';renderErr();toast('اتحفظت ✅')}
 function delE(at){errs=errs.filter(e=>e.at!==at);store('errs',errs);renderErr()}
