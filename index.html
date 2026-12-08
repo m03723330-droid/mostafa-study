@@ -192,13 +192,20 @@ button:active,.tdrow:active,.chip:active{transform:scale(.97)}
 <section class="tab" id="t-bl"><div class="card" id="blCard"></div></section>
 <section class="tab" id="t-err">
   <div id="eHome">
-    <div class="card"><h2>📓 دفتر الأخطاء</h2><div class="mut">كل مادة ليها فولدر لوحدها. اعمل فولدر وادخله وضيف أخطاءك فيه.</div>
+    <div class="card"><h2>📓 دفتر الدروس والأخطاء</h2><div class="mut">فولدر لكل مادة. افتح المادة وهتلاقي درس ورا درس: ملخص الدرس، الأخطاء، ولسه مش فاهمه.</div>
       <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="nSubj" placeholder="اسم المادة (مثال: إحصاء)" style="margin:0"><button onclick="addSubj()" style="flex:0 0 auto">➕ فولدر</button></div>
       <div class="chips" id="subjSug" style="margin-top:8px"></div></div>
     <div class="folders" id="folders"></div>
   </div>
   <div id="eFolder" style="display:none">
     <div class="card"><div class="row" style="flex-wrap:nowrap"><button class="ghost" style="flex:0 0 auto" onclick="openSubj(null)">→ رجوع</button><h2 id="fTitle" style="margin:0;flex:1;text-align:center"></h2><button class="ghost" style="flex:0 0 auto" onclick="delSubj()">🗑</button></div></div>
+    <div id="nbList"></div>
+    <div class="card"><h2 id="nbFormTitle">➕ درس جديد</h2>
+      <div class="mut">اسم الدرس أو المحاضرة</div><input id="nbLes" placeholder="مثال: الدرس الأول - النسبة والتناسب">
+      <div class="mut">ملخص الدرس</div><textarea id="nbSum" placeholder="اللي فهمته من الدرس في سطور"></textarea>
+      <div class="mut">الأخطاء</div><textarea id="nbErr" style="min-height:70px" placeholder="الغلطات اللي وقعت فيها وليه"></textarea>
+      <div class="mut">لسه مش فاهمه</div><textarea id="nbUnk" style="min-height:70px" placeholder="الحاجات اللي محتاجة ترجع لها تاني"></textarea>
+      <div class="row" style="margin-top:8px"><button onclick="nbSave()" style="flex:1">احفظ الدرس</button><button class="ghost" onclick="nbCancel()">إلغاء</button></div></div>
     <div class="card"><h2>➕ غلطة جديدة</h2>
       <div class="row" style="margin:4px 0"><button class="cy" onclick="document.getElementById('eImg').click()">📷 صوّر أو اختار صورة السؤال</button></div>
       <input type="file" id="eImg" accept="image/*" style="display:none" onchange="ocrFile(this.files[0]);this.value=''">
@@ -233,6 +240,7 @@ const QUOTES=['اللي بيتعب النهارده بيفرح يوم النتي
 let days=ld('prayerDays',{}); // 'YYYY-MM-DD' -> {Fajr:'05:02',...}
 let tasks=ld('tasks',null);
 if(!tasks){tasks=[{id:1,title:'اقرأ سورة قبل ما تذاكر',time:'16:30',rep:'daily',done:{},daily:true}];store('tasks',tasks)}
+let nb=ld('nb',[]),nbEdit=null;
 let errs=ld('errs',[]),sums=ld('sums',[]),pOn=ld('pOn',{Fajr:1,Dhuhr:1,Asr:1,Maghrib:1,Isha:1}),pTask=ld('pTask','اقرأ سورة قصيرة وبعدين ذاكر');
 let sMode='ملخص نقاط',eF='الكل',fired=ld('fired',{});
 const pad=n=>String(n).padStart(2,'0');
@@ -491,14 +499,28 @@ const ICON={'إحصاء':'📊','تاريخ':'🏛️','جغرافيا':'🌍','
 function renderErr(){
   $('eHome').style.display=curSub?'none':'block';$('eFolder').style.display=curSub?'block':'none';
   if(!curSub){
-    $('folders').innerHTML=subjects.length?subjects.map(n=>`<div class="fold" onclick="openSubj(this.dataset.n)" data-n="${esc(n)}"><div class="ic">${ICON[n]||'📁'}</div><b>${esc(n)}</b><span>${errs.filter(e=>e.sub===n).length} غلطة</span></div>`).join(''):'<div class="mut" style="grid-column:1/3;text-align:center">لسه مفيش فولدرات. اعمل أول فولدر فوق.</div>';
+    $('folders').innerHTML=subjects.length?subjects.map(n=>`<div class="fold" onclick="openSubj(this.dataset.n)" data-n="${esc(n)}"><div class="ic">${ICON[n]||'📁'}</div><b>${esc(n)}</b><span>${nb.filter(x=>x.sub===n).length} درس · ${errs.filter(e=>e.sub===n).length} غلطة</span></div>`).join(''):'<div class="mut" style="grid-column:1/3;text-align:center">لسه مفيش فولدرات. اعمل أول فولدر فوق.</div>';
     const rest=SUG.filter(x=>!subjects.includes(x));$('subjSug').innerHTML=rest.map(x=>`<div class="chip" onclick="$('nSubj').value='${x}';addSubj()">+ ${x}</div>`).join('');
   }else{
     $('fTitle').textContent=(ICON[curSub]||'📁')+' '+curSub;
     const l=errs.filter(e=>e.sub===curSub);
-    $('eList').innerHTML=l.length?l.map((e,i)=>`<div class="item" style="display:block"><div class="mut">#${i+1} · ${new Date(e.at).toLocaleDateString('ar-EG')}</div><div style="margin:4px 0;white-space:pre-wrap">${esc(e.q)}</div>${e.a?`<div style="color:var(--c2);white-space:pre-wrap">✔ ${esc(e.a)}</div>`:''}<button style="margin-top:6px" onclick="delE(${e.at})">🗑</button></div>`).join(''):'<div class="mut">مفيش أخطاء في المادة دي لسه</div>'}}
-  fillSubs();
+    $('eList').innerHTML=l.length?l.map((e,i)=>`<div class="item" style="display:block"><div class="mut">#${i+1} · ${new Date(e.at).toLocaleDateString('ar-EG')}</div><div style="margin:4px 0;white-space:pre-wrap">${esc(e.q)}</div>${e.a?`<div style="color:var(--c2);white-space:pre-wrap">✔ ${esc(e.a)}</div>`:''}<button style="margin-top:6px" onclick="delE(${e.at})">🗑</button></div>`).join(''):'<div class="mut">مفيش أخطاء في المادة دي لسه</div>'}
+  fillSubs();renderNb();}
 function fillSubs(){const d=document.getElementById('subs');if(!d)return;const all=[...new Set([...(subjects||[]),...SUG])];d.innerHTML=all.map(s=>'<option value="'+esc(s)+'">').join('')}
+function renderNb(){const el=$('nbList');if(!el)return;const l=nb.filter(x=>x.sub===curSub);
+  el.innerHTML=l.length?l.map(e=>`<div class="card" style="border-color:rgba(34,211,238,.35)"><div class="row" style="flex-wrap:nowrap;margin:0"><b style="flex:1">📘 ${esc(e.lesson)}</b><button class="ghost" style="flex:0 0 auto" onclick="nbLoad(${e.id})">✏️</button><button class="ghost" style="flex:0 0 auto" onclick="nbDel(${e.id})">🗑</button></div>`
+    +(e.sum?`<div class="mut" style="margin-top:8px">ملخص الدرس</div><div style="white-space:pre-wrap">${esc(e.sum)}</div>`:'')
+    +(e.err?`<div class="mut" style="margin-top:8px">الأخطاء</div><div style="white-space:pre-wrap;color:#ff9db1">${esc(e.err)}</div>`:'')
+    +(e.unk?`<div class="mut" style="margin-top:8px">لسه مش فاهمه</div><div style="white-space:pre-wrap;color:var(--c3)">${esc(e.unk)}</div>`:'')
+    +`</div>`).join(''):'<div class="card"><div class="mut">لسه مفيش دروس في المادة دي. ضيف أول درس من تحت.</div></div>'}
+function nbClear(){['nbLes','nbSum','nbErr','nbUnk'].forEach(id=>{const e=$(id);if(e)e.value=''});nbEdit=null;const t=$('nbFormTitle');if(t)t.textContent='➕ درس جديد'}
+function nbLoad(id){const e=nb.find(x=>x.id===id);if(!e)return;nbEdit=id;$('nbLes').value=e.lesson||'';$('nbSum').value=e.sum||'';$('nbErr').value=e.err||'';$('nbUnk').value=e.unk||'';$('nbFormTitle').textContent='✏️ تعديل الدرس';$('nbFormTitle').scrollIntoView({block:'center'})}
+function nbCancel(){nbClear();toast('اتلغى')}
+function nbSave(){const les=$('nbLes').value.trim();if(!les)return toast('اكتب اسم الدرس');
+  const rec={lesson:les,sum:$('nbSum').value.trim(),err:$('nbErr').value.trim(),unk:$('nbUnk').value.trim()};
+  if(nbEdit){const i=nb.findIndex(x=>x.id===nbEdit);if(i>=0)nb[i]=Object.assign({},nb[i],rec)}else{nb.push(Object.assign({id:Date.now(),sub:curSub,at:Date.now()},rec))}
+  store('nb',nb);nbClear();renderNb();renderErr();toast('اتحفظ الدرس')}
+function nbDel(id){if(!confirm('تمسح الدرس ده؟'))return;nb=nb.filter(x=>x.id!==id);store('nb',nb);renderNb();renderErr();toast('اتمسح')}
 function addSubj(){const n=$('nSubj').value.trim();if(!n)return toast('اكتب اسم المادة');if(!subjects.includes(n)){subjects.push(n);store('subjects',subjects)}$('nSubj').value='';renderErr();toast('اتعمل فولدر '+n)}
 function openSubj(n){curSub=n||null;$('randBox').innerHTML='';renderErr();window.scrollTo(0,0)}
 function delSubj(){if(!confirm('تمسح فولدر '+curSub+' وكل أخطائه؟'))return;errs=errs.filter(e=>e.sub!==curSub);subjects=subjects.filter(x=>x!==curSub);store('errs',errs);store('subjects',subjects);openSubj(null)}
@@ -526,10 +548,13 @@ async function applyControl(manual){
       else if(o.op==='deleteBacklog'){bl=bl.filter(x=>!(o.match==='*'||(x.sub+' '+x.title).includes(o.match)));store('bl',bl);renderBl()}
       else if(o.op==='setExam'&&/^\d{4}-\d\d-\d\d$/.test(o.date||'')){exam=o.date;store('exam',exam)}
       else if(o.op==='setNote'){note=typeof o.note==='string'?o.note:'';store('note',note)}
+      else if(o.op==='addEntry'&&o.sub&&o.lesson){const sb=canon(o.sub),i=nb.findIndex(x=>x.sub===sb&&x.lesson===o.lesson),rec={sub:sb,lesson:o.lesson,sum:o.sum||'',err:o.err||'',unk:o.unk||''};
+        if(i>=0)nb[i]=Object.assign({},nb[i],rec);else nb.push(Object.assign({id:Date.now()+nb.length,at:Date.now()},rec));
+        if(!subjects.includes(sb))subjects.push(sb);}
       else if(o.op==='addSubject'&&o.sub&&!subjects.includes(o.sub))subjects.push(o.sub);
       else if(o.op==='deleteSubject'&&o.sub){subjects=subjects.filter(x=>x!==o.sub);errs=errs.filter(e=>e.sub!==o.sub)}
       ctlDone.push(o.id)});
-    blMig();store('ctlDone',ctlDone);store('tasks',tasks);store('errs',errs);store('subjects',subjects);
+    blMig();store('ctlDone',ctlDone);store('tasks',tasks);store('errs',errs);store('subjects',subjects);store('nb',nb);
     renderTasks();renderErr();renderStats();syncPush();
     toast('اتحدّث من المساعد: +'+nT+' مهمة، -'+dT+' مهمة'+(nE||dE?'، أخطاء +'+nE+' -'+dE:''));
   }catch(e){}
