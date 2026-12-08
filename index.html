@@ -819,10 +819,21 @@ let ctlDone=ld('ctlDone',[]);
 const hid=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1000000007;return h};
 function seedLesson(){
   try{
-    const sb=(typeof canon==='function')?canon(SEED.sub):SEED.sub;
-    if(nb.some(x=>x&&(x.seed===SEED.key||(x.sub===sb&&x.lesson===SEED.lesson))))return;
-    nb.push({id:SEED.id,at:Date.now(),seed:SEED.key,sub:sb,lesson:SEED.lesson,sum:SEED.sum||'',imp:SEED.imp||'',map:mmImport(SEED.map,SEED.lesson)});
-    store('nb',nb);
+    const raw=window.SEED_HIST;
+    const list=(raw?(Array.isArray(raw)?raw:[raw]):[]);
+    const keys={};list.forEach(x=>{if(x&&x.key)keys[x.key]=1});
+    const before=nb.length;
+    const retired=window.SEED_RETIRED||[];
+    nb=nb.filter(x=>!(x&&x.seed&&/^hist-/.test(x.seed)&&!keys[x.seed]));
+    nb=nb.filter(x=>!(x&&retired.indexOf(x.lesson)>-1&&!list.some(S=>S.lesson===x.lesson)));
+    let added=0;
+    list.forEach(function(S){
+      const sb=(typeof canon==='function')?canon(S.sub):S.sub;
+      if(nb.some(x=>x&&(x.seed===S.key||(x.sub===sb&&x.lesson===S.lesson))))return;
+      nb.push({id:S.id,at:Date.now(),seed:S.key,sub:sb,lesson:S.lesson,sum:S.sum||'',imp:S.imp||'',map:mmImport(S.map,S.lesson)});
+      added++;
+    });
+    if(added||nb.length!==before)store('nb',nb);
     try{renderNb();fillSubs();renderErr()}catch(e2){console.error('seed render',e2)}
   }catch(e){console.error('seed failed',e)}
 }
