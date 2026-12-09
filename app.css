@@ -118,3 +118,11 @@ g.rmN{cursor:pointer}
 #rmWrap .rmlb{font-size:12px;font-weight:700;color:#a2874f;margin-bottom:4px}
 #rmWrap .rmtx{font-size:16px;line-height:1.55;color:#3d3425}
 #rmWrap .rmbtn{width:100%;margin-top:6px;padding:12px;border:0;border-radius:14px;background:#8a6d3b;color:#fff8ea;font-size:15px;font-weight:700;font-family:inherit}
+
+/* english card lines + jump index */
+.nbl{margin:3px 0}
+.nbl.ex{margin-top:8px}
+.exl{display:block;font-size:11px;font-weight:800;color:#a8763a;letter-spacing:.5px;margin-bottom:3px}
+.exs{display:block;direction:ltr;text-align:left;font-size:13px;line-height:1.65;color:#3d3425;unicode-bidi:isolate}
+.jbar{display:flex;gap:6px;overflow-x:auto;padding:8px 0 10px;-webkit-overflow-scrolling:touch}
+.jch{flex:0 0 auto;border:1px solid rgba(110,124,70,.35);background:#fbf6e9;color:#4a4238;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;font-family:inherit;white-space:nowrap}
