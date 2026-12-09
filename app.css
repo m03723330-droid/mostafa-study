@@ -146,3 +146,5 @@ g.rmN{cursor:pointer}
 .pl-spk.on{color:#c0603a}
 .pl-spk.pl-s3{margin:-12px 0}
 .pl-x{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pl-x .pl-et{flex:0 1 auto}.pl-x .pl-lab{font-size:13px;color:#7a7060}.pl-x .pl-spk{margin:-8px 0;flex:none}
+
+.vback{margin-right:10px;color:var(--c3,#6b7a3a);font-size:13px;cursor:pointer;padding:6px 4px}
