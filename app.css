@@ -84,3 +84,30 @@ button:active,.tdrow:active,.chip:active{transform:scale(.97)}
 .mmn.k-x{background:#fbf1e4;border:1px dashed #c79a5e;color:#6b4a1d}
 .mmn.k-x::before{content:"مثال محلول";display:block;font-size:10.5px;font-weight:700;color:#a8763a;letter-spacing:.5px;margin-bottom:4px}
 .mmn.k-f,.mmn.k-x{white-space:pre-wrap;line-height:1.9}
+
+/* radial mind map */
+.rmwrap{margin-top:4px}
+.rmbar2{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.rmbox{overflow:auto;-webkit-overflow-scrolling:touch;background:#fffdf7;border:1px solid #e6dcc6;border-radius:16px;padding:4px}
+.rmbox svg{display:block}
+circle.rmRoot{fill:#8a6d3b;stroke:#6d5227;stroke-width:2}
+circle.rmL1{fill:#f2e5c9;stroke:#b99b63;stroke-width:2}
+circle.rmL2{fill:#fbf6ea;stroke:#cbb98f;stroke-width:1.6}
+text.rmT{fill:#3d3425;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;font-weight:600}
+text.rmT.root{fill:#fff8ea;font-weight:700}
+
+.rmbox{max-height:68vh}
+circle.rmL2.hasmore{stroke-dasharray:5 4;stroke:#a98f5f}
+circle.rmBadge{fill:#8a6d3b;stroke:#fff;stroke-width:1.5}
+text.rmBadgeT{fill:#fff;font-weight:700;font-family:system-ui,sans-serif}
+g.rmN{cursor:pointer}
+
+/* mind map detail sheet */
+#rmWrap{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+#rmWrap .rmsk{position:absolute;inset:0;background:rgba(30,24,12,.38)}
+#rmWrap .rmcard{position:relative;width:100%;max-width:520px;background:#fffdf7;border-radius:20px 20px 0 0;padding:18px 18px 22px;box-shadow:0 -8px 30px rgba(0,0,0,.18);max-height:78vh;overflow:auto;direction:rtl}
+#rmWrap .rmct{font-size:20px;font-weight:800;color:#5b4a2b;text-align:center;margin-bottom:12px}
+#rmWrap .rmrow{background:#fbf6ea;border:1px solid #e8dcc2;border-radius:14px;padding:10px 12px;margin-bottom:9px}
+#rmWrap .rmlb{font-size:12px;font-weight:700;color:#a2874f;margin-bottom:4px}
+#rmWrap .rmtx{font-size:16px;line-height:1.55;color:#3d3425}
+#rmWrap .rmbtn{width:100%;margin-top:6px;padding:12px;border:0;border-radius:14px;background:#8a6d3b;color:#fff8ea;font-size:15px;font-weight:700;font-family:inherit}
