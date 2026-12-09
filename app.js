@@ -464,7 +464,7 @@ function randErr(){const l=errs.filter(e=>e.sub===curSub);if(!l.length){$('randB
 // ---------- remote control (control.json in the repo)
 const SEED=(window.SEED_HIST||null);
 const BUILD='build 2:32 ص · 9 ديسمبر';
-const APP_BUILD='3:05';
+const APP_BUILD='3:04';
 let ctlDone=ld('ctlDone',[]);
 const hid=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1000000007;return h};
 function seedLesson(){
