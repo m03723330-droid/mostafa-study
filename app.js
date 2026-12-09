@@ -282,14 +282,14 @@ const CANON={'فرنسي':'فرنساوي'},ALIAS={'فرنساوي':['فرنسي
 let subjects=[...new Set((ld('subjects',null)||['إحصاء','جغرافيا','تاريخ','عربي','إنجليزي','فرنسي']).map(canon))];let curSub=null;
 errs.forEach(e=>{if(e.sub){e.sub=canon(e.sub);if(!subjects.includes(e.sub))subjects.push(e.sub)}});store('subjects',subjects);store('errs',errs);
 const SUG=['أحياء','كيمياء','فيزياء','فلسفة','علم نفس','جيولوجيا','إحصاء'];
-const ICON={'إحصاء':'📊','تاريخ':'🏛️','جغرافيا':'🌍','أحياء':'🧬','كيمياء':'⚗️','فيزياء':'⚛️','عربي':'📖','إنجليزي':'🔤','فرنسي':'🇫🇷','فلسفة':'💭','علم نفس':'🧠','جيولوجيا':'🪨'};
+const ICON={'إحصاء':'📊','تاريخ':'🏛️','جغرافيا':'🌍','أحياء':'🧬','كيمياء':'⚗️','فيزياء':'⚛️','عربي':'📖','إنجليزي':"<svg viewBox='0 0 24 24' width='1em' height='1em' style='vertical-align:-0.12em'><path d='M4 20 12 4l8 16M7.6 14h8.8' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>",'فرنسي':'🇫🇷','فلسفة':'💭','علم نفس':'🧠','جيولوجيا':'🪨'};
 function renderErr(){
   $('eHome').style.display=curSub?'none':'block';$('eFolder').style.display=curSub?'block':'none';
   if(!curSub){
     $('folders').innerHTML=subjects.length?subjects.map(n=>`<div class="fold" onclick="openSubj(this.dataset.n)" data-n="${esc(n)}"><div class="ic">${ICON[n]||'📁'}</div><b>${esc(n)}</b><span>${nb.filter(x=>x.sub===n).length} درس</span></div>`).join(''):'<div class="mut" style="grid-column:1/3;text-align:center">لسه مفيش مواد. ضيف أول مادة من فوق.</div>';
     const rest=SUG.filter(x=>!subjects.includes(x));$('subjSug').innerHTML=rest.map(x=>`<div class="chip" onclick="$('nSubj').value='${x}';addSubj()">+ ${x}</div>`).join('');
   }else{
-    $('fTitle').textContent=(ICON[curSub]||'📁')+' '+curSub;
+    $('fTitle').innerHTML=(ICON[curSub]||'📁')+' '+esc(curSub);
   }
   fillSubs();renderNb();}
 function fillSubs(){const d=document.getElementById('subs');if(!d)return;const all=[...new Set([...(subjects||[]),...SUG])];d.innerHTML=all.map(s=>'<option value="'+esc(s)+'">').join('')}
@@ -418,7 +418,7 @@ function renderNb(){const el=$('nbList');if(!el)return;
     else{const i=l.findIndex(x=>x.id===nbOpen)+1;
       el.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap;margin:0"><button class="ghost" style="flex:0 0 auto" onclick="nbOpen=null;renderNb()">→ رجوع</button><span class="mut" style="flex:1;text-align:center">الدرس ${i}</span><button class="ghost" style="flex:0 0 auto" onclick="nbLoad(${e.id})">✏️</button></div>
         <h2 style="margin:14px 0 2px;line-height:1.6">${esc(e.lesson)}</h2>
-        <div class="blbl">خريطة الدرس <span style="float:left"><button class="mmb" onclick="rmToggle()">${rmViewMode()==='radial'?'🧩 الخريطة القديمة':'🕸 خريطة دائرية'}</button></span></div>
+        <div class="blbl">خريطة الدرس <span style="float:left"><button class="mmb" onclick="rmToggle()">${rmViewMode()==='radial'?'الخريطة القديمة':'خريطة دائرية'}</button></span></div>
         ${rmViewMode()==='radial'?rmSVG(e):`<div class="mmwrap"><div class="mmbar"><button class="mmb" onclick="mmAdd()">➕ عقدة</button><button class="mmb" id="mmLinkBtn" onclick="mmLinkStart()">🔗 وصّل</button><button class="mmb" onclick="mmDel()">🗑 امسح</button><button class="mmb" onclick="mmEdit()">✏️ اكتب</button></div>
           <div class="mm" id="mm"><svg class="mmlinks" id="mmlinks"></svg>${mmGet(e).nodes.map(n=>`<div class="mmn${n.root?' root':''}${mmSel===n.id?' sel':''} k-${n.k||'t'}" data-id="${n.id}" style="left:${n.x==null?'50%':n.x+'px'};top:${n.y==null?'50%':n.y+'px'}">${esc(n.txt)}</div>`).join('')}</div>
           <div class="mmhint" id="mmhint">دوس على أي عقدة تختارها، وبعدين استخدم الزرار: تضيف تحتها، تربطها، أو تمسحها.</div></div>`}
@@ -484,13 +484,13 @@ function seedLesson(){
       return true});
     if(nb.length!==before)changed=true;
     list.forEach(function(S){
-      if(!S||!S.map)return;
+      if(!S||(!S.map&&!S.mm))return;
       const ex=nb.find(function(x){return x&&x.id===S.id});
       if(ex){
         if(S.sv&&ex.sv!==S.sv&&!ex.ed){
           const sb2=(typeof canon==='function')?canon(S.sub):S.sub;
           ex.sub=sb2;ex.lesson=S.lesson;ex.sum=S.sum||'';ex.imp=S.imp||'';ex.ch=S.ch||'';
-          ex.map=mmImport(S.map,S.lesson);ex.sv=S.sv;
+          if(S.map)ex.map=mmImport(S.map,S.lesson);if(S.mm)ex.mm=S.mm;ex.sv=S.sv;
           if(subjects.indexOf(sb2)<0){subjects.push(sb2);store('subjects',subjects)}
           changed=true;
         }
@@ -498,7 +498,7 @@ function seedLesson(){
       }
       const sb=(typeof canon==='function')?canon(S.sub):S.sub;
       if(subjects.indexOf(sb)<0){subjects.push(sb);store('subjects',subjects);changed=true}
-      nb.push({id:S.id,at:Date.now(),seed:S.key,sv:S.sv,sub:sb,lesson:S.lesson,sum:S.sum||'',imp:S.imp||'',ch:S.ch||'',map:mmImport(S.map,S.lesson)});
+      nb.push({id:S.id,at:Date.now(),seed:S.key,sv:S.sv,sub:sb,lesson:S.lesson,sum:S.sum||'',imp:S.imp||'',ch:S.ch||'',map:(S.map?mmImport(S.map,S.lesson):{nodes:[{id:'r',txt:S.lesson||'',root:1,x:null,y:null,auto:1,k:'t'}],links:[],src:''}),mm:S.mm||null});
       changed=true;
     });
     const shipId={};(list||[]).forEach(function(S){if(S&&S.key)shipId[S.key]=S.id});
@@ -646,38 +646,23 @@ if('serviceWorker' in navigator){
   }).catch(function(){});
 }catch(e){}})();
 
-// ---------- radial mind map (circles, curved branches, tap to open a branch) ----------
-let rmZoom=0,rmNatW=400,rmOpen={};
+// ---------- radial mind map (circles, curved branches, tap to open) ----------
+let rmZoom=0,rmNatW=400,rmOpen={},rmCur=null;
 function rmViewMode(){const k='mmv_'+(curSub||'');let v=ld(k,'');if(!v)v=(curSub==='إنجليزي')?'radial':'old';return v}
 function rmToggle(){const k='mmv_'+(curSub||'');store(k,rmViewMode()==='radial'?'old':'radial');renderNb()}
-let rmCur=null;
-function rmKids(id){return ((rmCur&&rmCur.kids[id])||[]).map(c=>(rmCur.byId||{})[c]).filter(Boolean)}
-function rmOpens(id){
-  const ch=rmKids(id);if(!ch.length)return false;
-  const d=(rmCur&&rmCur.depth[id])||0;if(d<2)return true;
-  return !ch.every(c=>((rmCur.kids[c.id]||[]).length===0));
-}
-function rmNode(id){
-  const d=(rmCur&&rmCur.depth[id])||0;
-  if(d>=2&&!rmOpens(id)){rmSheet(id);return}
-  const was=!!rmOpen[id];rmOpen[id]=was?0:1;
-  if(!was)rmZoom=100;
-  renderNb()}
-function rmSheet(id){
-  const m=rmCur;if(!m)return;const n=(m.byId||{})[id];if(!n)return;
-  const pt=((m.byId||{})[m.par[id]]||{}).txt||'';
-  const labs=pt.indexOf('كلمات')>=0?['المعنى','افتكرها كده']:(pt.indexOf('جرامر')>=0?['القاعدة','خطوات الحل','مثال محلول']:[]);
-  let h='<div class="rmsk" onclick="rmSheetClose()"></div><div class="rmcard"><div class="rmct">'+esc(n.txt)+'</div>';
-  rmKids(id).forEach((c,i)=>{
-    const lb=labs[i]||'';h+='<div class="rmrow">'+(lb?'<div class="rmlb">'+esc(lb)+'</div>':'')+'<div class="rmtx">'+esc(c.txt)+'</div></div>'});
-  h+='<button class="rmbtn" onclick="rmSheetClose()">تمام</button></div>';
-  const w=document.createElement('div');w.id='rmWrap';w.innerHTML=h;document.body.appendChild(w)}
-function rmSheetClose(){const w=document.getElementById('rmWrap');if(w)w.remove()}
 function rmApply(){const el=document.getElementById('rmSvg');if(!el)return;let z=rmZoom;
-  if(z<=0){const b=document.querySelector('.rmbox');const fit=(b&&rmNatW)?((b.clientWidth-10)/rmNatW*100):100;z=Math.max(40,Math.min(100,Math.max(fit,62)))}
-  el.style.width=Math.round(rmNatW*z/100)+'px';const l=document.getElementById('rmZv');if(l)l.textContent=Math.round(z)+'%'}
+  const b=document.querySelector('.rmbox');const fit=(b&&rmNatW)?((b.clientWidth-26)/rmNatW*100):100;
+  if(z===0)z=Math.max(85,Math.min(100,fit));
+  else if(z<0)z=Math.max(38,Math.min(100,fit));
+  el.style.width=Math.round(rmNatW*z/100)+'px';const l=document.getElementById('rmZv');if(l)l.textContent=Math.round(z)+'%';
+  const rc=document.getElementById('rmRootC');
+  if(rc&&b){const rx=+rc.getAttribute('cx'),ry=+rc.getAttribute('cy'),zz=z;
+    setTimeout(function(){const rtl=getComputedStyle(b).direction==='rtl';
+      const L=rx*zz/100-b.clientWidth/2;b.scrollLeft=rtl?-L:L;b.scrollTop=ry*zz/100-b.clientHeight/2},30)}}
 function rmZoomSet(z){rmZoom=z;rmApply()}
-function rmZoomFit(){rmZoom=0;rmApply()}
+function rmZoomStep(d){const el=document.getElementById('rmZv');let z=parseInt((el&&el.textContent)||'85',10)||85;
+  z=d>0?Math.min(250,Math.round(z*1.25)):Math.max(35,Math.round(z*0.8));rmZoomSet(z)}
+function rmZoomFit(){rmZoom=-1;rmApply()}
 const rmCv=(()=>{try{const c=document.createElement('canvas');return c.getContext('2d')}catch(e){return null}})();
 function rmW(t,fs){if(!rmCv)return String(t).length*fs*0.52;rmCv.font='600 '+fs+'px system-ui, sans-serif';return rmCv.measureText(String(t)).width}
 function rmIsAr(t){return /[\u0600-\u06FF]/.test(String(t))}
@@ -687,50 +672,94 @@ function rmFit(t,r){
   const inside=(lines,fs)=>{const lh=fs*1.16;
     for(let i=0;i<lines.length;i++){const w=rmW(lines[i],fs)/2;
       const yc=Math.abs((i-(lines.length-1)/2)*lh)+fs*0.62;
-      const rr=r-5;if(w*w+yc*yc>rr*rr)return false}
+      const rr=r-4;if(w*w+yc*yc>rr*rr)return false}
     return true};
   for(let fs=12.5;fs>=7;fs-=0.5){
     const lines=[];let cur='';
     for(let i=0;i<words.length;i++){const w=words[i];const t2=cur?cur+' '+w:w;
-      if(!cur||rmW(t2,fs)<=1.5*r)cur=t2;else{lines.push(cur);cur=w}}
+      if(!cur||rmW(t2,fs)<=1.55*r)cur=t2;else{lines.push(cur);cur=w}}
     if(cur)lines.push(cur);
     if(inside(lines,fs))return{fs:fs,lines:lines}}
-  return{fs:7,lines:[raw]}}
-function rmTree(m){
-  const byId={},par={},kids={};
-  (m.nodes||[]).forEach(n=>byId[n.id]=n);
-  (m.links||[]).forEach(l=>{const a=l.a,b=l.b;if(!byId[a]||!byId[b]||a===b)return;
-    if(par[b]==null){par[b]=a;(kids[a]=kids[a]||[]).push(b)}});
-  const root=m.nodes.find(n=>n.root&&par[n.id]==null)||m.nodes.find(n=>par[n.id]==null)||m.nodes[0];
-  if(root)m.nodes.forEach(n=>{if(n.id!==root.id&&par[n.id]==null){par[n.id]=root.id;(kids[root.id]=kids[root.id]||[]).push(n.id)}});
-  return{byId:byId,par:par,kids:kids,root:root}}
-function rmLayout(m){
-  const T=rmTree(m),byId=T.byId,par=T.par,kids=T.kids,root=T.root;
-  if(!root)return{nodes:[],edges:[],w:220,h:220};
-  rmCur={byId:byId,kids:kids,par:par,depth:null};
-  const vis={},depth={},q=[[root.id,0]];vis[root.id]=1;depth[root.id]=0;
+  return{fs:7,lines:[rmClip(raw,7,1.7*r)]}}
+function rmSubFit(txt,r,startY){
+  const words=String(txt||'').trim().split(/\s+/).filter(Boolean);
+  if(!words.length)return null;
+  for(let fs=11;fs>=6;fs-=0.5){
+    const lh=fs*1.18;const lines=[];let cur='';
+    for(let i=0;i<words.length;i++){const w=words[i],t2=cur?cur+' '+w:w;
+      if(!cur||rmW(t2,fs)<=1.15*r)cur=t2;else{lines.push(cur);cur=w}}
+    if(cur)lines.push(cur);
+    if(lines.length>3)continue;
+    let ok=true;
+    for(let i=0;i<lines.length;i++){
+      const cy=startY+i*lh+fs*0.55;
+      const half=Math.sqrt(Math.max(0,(r-3)*(r-3)-cy*cy));
+      if(cy>r-3||rmW(lines[i],fs)/2>half){ok=false;break}}
+    if(ok)return{fs:fs,lines:lines,lh:lh}}
+  return null}
+function rmClip(t,fs,maxW){let s=String(t||'');if(rmW(s,fs)<=maxW)return s;
+  while(s.length>1&&rmW(s+'…',fs)>maxW)s=s.slice(0,-1);return s+'…'}
+function rmBuild(e){
+  const byId={},par={},kids={};let rootId=null;
+  if(e&&e.mm&&e.mm.branches&&e.mm.branches.length){
+    rootId='__root';
+    byId[rootId]={id:rootId,label:String(e.mm.center||e.lesson||''),sub:String(e.mm.topic||''),kind:'center',detail:[]};
+    const add=(n,p)=>{if(!n)return;const id=String(n.id);
+      byId[id]={id:id,label:String(n.label||''),sub:String(n.sub||''),kind:String(n.kind||''),detail:(n.detail||[])};
+      par[id]=p;(kids[p]=kids[p]||[]).push(id);
+      (n.children||[]).forEach(c=>add(c,id))};
+    e.mm.branches.forEach(b=>add(b,rootId));
+  }else{
+    const m=mmGet(e);
+    m.nodes.forEach(n=>{byId[n.id]={id:n.id,label:String(n.txt||''),sub:'',kind:n.k||'',detail:[]}});
+    (m.links||[]).forEach(l=>{if(l.a!==l.b&&byId[l.a]&&byId[l.b]&&par[l.b]==null){par[l.b]=l.a;(kids[l.a]=kids[l.a]||[]).push(l.b)}});
+    const rt=m.nodes.find(n=>n.root)||m.nodes[0];rootId=rt.id;
+    m.nodes.forEach(n=>{if(n.id!==rootId&&par[n.id]==null){par[n.id]=rootId;(kids[rootId]=kids[rootId]||[]).push(n.id)}});
+  }
+  return{byId:byId,par:par,kids:kids,rootId:rootId}}
+function rmKids(id){return ((rmCur&&rmCur.kids[id])||[]).map(c=>(rmCur.byId||{})[c]).filter(Boolean)}
+function rmNode(id){
+  const ch=rmKids(id);
+  if(ch.length){const was=!!rmOpen[id];rmOpen[id]=was?0:1;if(!was)rmZoom=100;renderNb();return}
+  rmSheet(id)}
+function rmSheet(id){
+  const m=rmCur;if(!m)return;const n=(m.byId||{})[id];if(!n)return;
+  const rows=(n.detail||[]).filter(r=>r&&(r.value||r.label));
+  let h='<div class="rmsk" onclick="rmSheetClose()"></div><div class="rmcard">';
+  h+='<div class="rmct" dir="auto">'+esc(n.label)+(n.sub?'<div class="rmcs">'+esc(n.sub)+'</div>':'')+'</div>';
+  if(rows.length){rows.forEach(r=>{h+='<div class="rmrow">'+(r.label?'<div class="rmlb">'+esc(r.label)+'</div>':'')+'<div class="rmtx" dir="auto">'+esc(r.value||'')+'</div></div>'})}
+  else{const ch=rmKids(id);if(ch.length)ch.forEach(c=>{h+='<div class="rmrow"><div class="rmtx" dir="auto">'+esc(c.label)+'</div></div>'})}
+  h+='<button class="rmbtn" onclick="rmSheetClose()">تمام</button></div>';
+  const w=document.createElement('div');w.id='rmWrap';w.innerHTML=h;document.body.appendChild(w)}
+function rmSheetClose(){const w=document.getElementById('rmWrap');if(w)w.remove()}
+function rmLayout(e){
+  const T=rmBuild(e),byId=T.byId,par=T.par,kids=T.kids,rootId=T.rootId;
+  if(!rootId||!byId[rootId])return{nodes:[],edges:[],w:220,h:220};
+  const vis={},depth={},q=[[rootId,0]];vis[rootId]=1;depth[rootId]=0;
   while(q.length){const it=q.shift(),id=it[0],d=it[1];
     const ch=(kids[id]||[]).filter(c=>byId[c]);
     const auto=(d<1)||(d===1&&ch.length<=12);
     if(auto||rmOpen[id])ch.forEach(c=>{if(!vis[c]){vis[c]=1;depth[c]=d+1;q.push([c,d+1])}})}
-  rmCur.depth=depth;
+  rmCur={byId:byId,kids:kids,par:par,depth:depth};
   const ids=Object.keys(vis);
   const nr={};
-  ids.forEach(id=>{const t=String((byId[id]||{}).txt||'');
-    const isWord=depth[id]===2&&(kids[id]||[]).length>0;
-    nr[id]=Math.max(isWord?30:32,Math.min(58,15+3.6*Math.sqrt(t.length)))});
+  ids.forEach(id=>{const n=byId[id];const t=n.label+(n.sub?' '+n.sub:'');
+    let r=Math.max(31,Math.min(66,15+3.7*Math.sqrt(t.length)));
+    if(depth[id]===0)r=Math.max(r,46);
+    if(depth[id]===1)r=Math.max(r,42);
+    nr[id]=r});
   const lv={};
   const cnt=id=>{if(lv[id]!=null)return lv[id];const k=(kids[id]||[]).filter(c=>vis[c]);
     if(!k.length)return lv[id]=1;let s=0;k.forEach(c=>s+=cnt(c));return lv[id]=s};
-  cnt(root.id);
+  cnt(rootId);
   const ang={};
   const assign=(id,start,span)=>{ang[id]={a:start+span/2,span:span};
     const k=(kids[id]||[]).filter(c=>vis[c]);const tot=cnt(id)||1;let s=start;
     k.forEach(c=>{const w=cnt(c),sp=span*w/tot;assign(c,s,sp);s+=sp})};
-  assign(root.id,-Math.PI/2,2*Math.PI);
-  const Rpos={};Rpos[root.id]=0;
+  assign(rootId,-Math.PI/2,2*Math.PI);
+  const Rpos={};Rpos[rootId]=0;
   const maxD=ids.reduce((m,i)=>Math.max(m,depth[i]),0);
-  let prevR=0,prevMaxR=nr[root.id];
+  let prevR=0,prevMaxR=nr[rootId];
   for(let d=1;d<=maxD;d++){
     const ring=ids.filter(i=>depth[i]===d).sort((x,y)=>ang[x].a-ang[y].a);
     if(!ring.length)continue;
@@ -744,30 +773,34 @@ function rmLayout(m){
         for(let k=0;k<chunk.length;k++){
           const ak=ang[chunk[k]].a,rk=nr[chunk[k]];
           let dd=Math.abs(ak-a2);if(dd>Math.PI)dd=2*Math.PI-dd;
-          if(dd<(rk+r2+10)/R){ok=false;break}
-        }
+          if(dd<(rk+r2+16)/R){ok=false;break}}
         if(!ok)break;
-        chunk.push(ring[j]);j++;
-      }
+        chunk.push(ring[j]);j++}
       if(!chunk.length){chunk.push(ring[i]);j=i+1}
       chunk.forEach(c=>{Rpos[c]=R});
-      i=j;R+=2*rmax+24;
-    }
-    prevR=R-(2*rmax+24);prevMaxR=rmax;
-  }
+      i=j;R+=2*rmax+28}
+    prevR=R-(2*rmax+28);prevMaxR=rmax}
   const P={};let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
   ids.forEach(id=>{const a=ang[id].a,r=Rpos[id]||0;
     const x=Math.cos(a)*r,y=Math.sin(a)*r;P[id]={x:x,y:y};
     if(x-nr[id]<minX)minX=x-nr[id];if(x+nr[id]>maxX)maxX=x+nr[id];
     if(y-nr[id]<minY)minY=y-nr[id];if(y+nr[id]>maxY)maxY=y+nr[id]});
-  const pad=18,ox=-minX+pad,oy=-minY+pad;
+  const pad=28,ox=-minX+pad,oy=-minY+pad;
   ids.forEach(id=>{P[id].x+=ox;P[id].y+=oy});
-  const nodes=ids.map(id=>{const n=byId[id],f=rmFit(n.txt,nr[id]);
-    const allk=(kids[id]||[]).filter(c=>byId[c]);
-    const leafKids=allk.length>0&&allk.every(c=>(kids[c]||[]).length===0);
-    const hid=(allk.length&&!(leafKids&&(depth[id]||0)>=2))?allk.filter(c=>!vis[c]).length:0;
-    return{id:id,txt:String(n.txt||''),x:P[id].x,y:P[id].y,r:nr[id],depth:depth[id]||0,
-      fs:f.fs,lines:f.lines,hid:hid,open:!!rmOpen[id]}});
+  const nodes=ids.map(id=>{const n=byId[id];const d=depth[id]||0;
+    let f=rmFit(n.label,n.sub?nr[id]*0.88:nr[id]);
+    let sub=null,stx='';
+    if(n.sub){
+      if(d<=2){
+        sub=rmSubFit(n.sub,nr[id],f.lines.length*f.fs*1.16/2+2);
+        for(let k=0.82;k>=0.54&&!sub;k-=0.07){
+          const ff=rmFit(n.label,nr[id]*k);
+          const ss=rmSubFit(n.sub,nr[id],ff.lines.length*ff.fs*1.16/2+2);
+          if(ss){f=ff;sub=ss}}}
+      if(!sub){const sfs=Math.max(6.5,Math.min(10,Math.round(f.fs*0.8*2)/2));stx=rmClip(n.sub,sfs,nr[id]*1.5);sub={fs:sfs,lines:[stx],lh:sfs*1.18}}}
+    const hid=(kids[id]||[]).filter(c=>byId[c]&&!vis[c]).length;
+    return{id:id,label:n.label,sub:stx,x:P[id].x,y:P[id].y,r:nr[id],depth:d,
+      fs:f.fs,lines:f.lines,sub2:sub,hid:hid,kind:n.kind,open:!!rmOpen[id]}});
   const edges=[];
   ids.forEach(id=>{const p=par[id];if(p==null||!P[p]||!vis[p])return;
     const a=P[p],b=P[id],a1=Math.atan2(b.y-a.y,b.x-a.x);
@@ -775,26 +808,37 @@ function rmLayout(m){
     const ex=b.x-Math.cos(a1)*(nr[id]*0.94),ey=b.y-Math.sin(a1)*(nr[id]*0.94);
     const dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,bend=len*0.10;
     const cx=(sx+ex)/2-dy/len*bend,cy=(sy+ey)/2+dx/len*bend;
-    edges.push('M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1));});
+    edges.push('M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1))});
   return{nodes:nodes,edges:edges,w:(maxX-minX)+pad*2,h:(maxY-minY)+pad*2}}
 function rmSVG(e){
-  const m=mmGet(e),L=rmLayout(m);
+  const L=rmLayout(e);
   const W=Math.max(220,Math.round(L.w)),H=Math.max(220,Math.round(L.h));
   rmNatW=W;
-  let s='<div class="rmwrap"><div class="rmbar2"><button class="mmb" onclick="rmZoomFit()">⤢ الكل</button><button class="mmb" onclick="rmZoomSet(100)">100%</button><button class="mmb" onclick="rmZoomSet(150)">＋</button><button class="mmb" onclick="rmZoomSet(200)">＋＋</button><span class="mut" id="rmZv" style="font-size:11px">'+Math.round(rmZoom>0?rmZoom:100)+'%</span></div>';
+  const src=(e.mm&&e.mm.source)||{};
+  let s='<div class="rmwrap"><div class="rmbar2"><button class="rmb2" onclick="rmZoomStep(-1)">−</button><span class="rmz" id="rmZv">'+Math.round(rmZoom>0?rmZoom:85)+'%</span><button class="rmb2" onclick="rmZoomStep(1)">＋</button><button class="rmb2" onclick="rmZoomFit()">⤢ الكل</button></div>';
+  if(src.handout||src.video){s+='<div class="rmlinks">';
+    if(src.handout)s+='<a class="rmlnk" href="'+esc(src.handout)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> الملزمة</a>';
+    if(src.video)s+='<a class="rmlnk" href="'+esc(src.video)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg> الفيديو</a>';
+    s+='</div>'}
   s+='<div class="rmbox"><svg id="rmSvg" viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">';
   L.edges.forEach(d=>{s+='<path d="'+d+'" fill="none" stroke="#c8b795" stroke-width="2.2" stroke-linecap="round"/>'});
   L.nodes.forEach(n=>{
     const cls=n.depth===0?'rmRoot':(n.depth===1?'rmL1':'rmL2');
     s+='<g class="rmN" onclick="rmNode(\''+n.id+'\')">';
-    s+='<circle cx="'+n.x.toFixed(1)+'" cy="'+n.y.toFixed(1)+'" r="'+n.r.toFixed(1)+'" class="'+cls+(n.hid?' hasmore':'')+'"/>';
-    const dir=rmIsAr(n.txt)?'rtl':'ltr';
-    const lh=n.fs*1.16,y0=n.y-(n.lines.length-1)*lh/2;
-    n.lines.forEach((ln,i)=>{s+='<text x="'+n.x.toFixed(1)+'" y="'+(y0+i*lh).toFixed(1)+'" text-anchor="middle" dominant-baseline="central" style="font-size:'+n.fs+'px;direction:'+dir+'" class="rmT'+(n.depth===0?' root':'')+'">'+esc(ln)+'</text>'});
+    s+='<circle '+(n.depth===0?'id="rmRootC" ':'')+'cx="'+n.x.toFixed(1)+'" cy="'+n.y.toFixed(1)+'" r="'+n.r.toFixed(1)+'" class="'+cls+(n.hid?' hasmore':'')+(n.kind?' k-'+esc(n.kind):'')+'"/>';
+    const dir=rmIsAr(n.label)?'rtl':'ltr';
+    const lh=n.fs*1.16;
+    const labH=n.lines.length*lh;
+    const subH=n.sub2?n.sub2.lines.length*n.sub2.lh:0;
+    const total=labH+subH+(n.sub2?2:0);
+    const top=n.y-total/2;
+    n.lines.forEach((ln,i)=>{s+='<text x="'+n.x.toFixed(1)+'" y="'+(top+i*lh+lh/2).toFixed(1)+'" text-anchor="middle" dominant-baseline="central" style="font-size:'+n.fs+'px;direction:'+dir+'" class="rmT'+(n.depth===0?' root':'')+'">'+esc(ln)+'</text>'});
+    if(n.sub2){const sy0=top+labH+2;
+      n.sub2.lines.forEach((ln,i)=>{s+='<text x="'+n.x.toFixed(1)+'" y="'+(sy0+i*n.sub2.lh+n.sub2.lh/2).toFixed(1)+'" text-anchor="middle" dominant-baseline="central" style="font-size:'+n.sub2.fs+'px;direction:'+dir+'" class="rmS'+(n.depth===0?' root':'')+'">'+esc(ln)+'</text>'})}
     if(n.hid){
       const bx=n.x+n.r*0.74,by=n.y+n.r*0.74;
       s+='<circle cx="'+bx.toFixed(1)+'" cy="'+by.toFixed(1)+'" r="9.5" class="rmBadge"/>';
       s+='<text x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" font-size="10" text-anchor="middle" dominant-baseline="central" class="rmBadgeT">'+n.hid+'</text>'}
     s+='</g>'});
-  s+='</svg></div><div class="mmhint">دوس على أي دايرة فيها رقم تفتح اللي جواها. اسحب بإيدك تحرّك الخريطة، و＋ تكبّرها.</div></div>';
+  s+='</svg></div><div class="mmhint">دوس على أي دايرة فيها رقم تفتح اللي جواها، ودوس على أي كلمة تشوف معناها وحيلة حفظها. اسحب بإيدك تحرّك الخريطة، و＋ تكبّرها.</div></div>';
   return s}
