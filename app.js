@@ -1,3 +1,4 @@
+
 const $=id=>document.getElementById(id);
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem('st_'+k))??d}catch(e){return d}};const store=(k,v)=>localStorage.setItem('st_'+k,JSON.stringify(v));
 const NAMES={Fajr:'الفجر',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
@@ -431,12 +432,11 @@ function renderNb(){const el=$('nbList');if(!el)return;
   l.forEach(e=>{const c=chapterOf(e);if(!c)return;if(chapters.indexOf(c)<0){chapters.push(c);byCh[c]=[]}byCh[c].push(e)});
   const closed=ld('chClosed',[]);
   let listHTML='';
+  l.filter(e=>!chapterOf(e)).forEach(e=>{listHTML+=lcardHTML(e,false)});
   if(chapters.length){
     chapters.forEach(c=>{const k=curSub+'|'+c;const shut=closed.indexOf(k)>-1;
       listHTML+=`<div class="chrow" data-k="${esc(k)}" onclick="toggleCh(this.dataset.k)"><span class="cico">📁</span><span class="cname">${esc(c)}</span><span class="ccnt">${byCh[c].length} دروس</span><span class="car">${shut?'‹':'⌄'}</span></div>`;
       if(!shut)listHTML+=byCh[c].map(e=>lcardHTML(e,true)).join('')});
-    const loose=l.filter(e=>!chapterOf(e));
-    if(loose.length)listHTML+='<div class="chrow" style="background:transparent;border-style:dashed"><span class="cico">📄</span><span class="cname">دروس مش جوه فصل</span><span class="ccnt">'+loose.length+'</span><span class="car">⌄</span></div>'+loose.map(e=>lcardHTML(e,false)).join('');
   } else listHTML=l.map(e=>lcardHTML(e,false)).join('');
   el.innerHTML=(l.length||plan.length)?listHTML
     +plan.map(p=>`<div class="lcard plan" data-les="${esc(p)}" onclick="nbOpenPlanned(this.dataset.les)"><span class="lnum">•</span><span class="lname">${esc(p)}</span><em class="lch">من الخطة</em><span class="lar">‹</span></div>`).join('')
