@@ -404,7 +404,7 @@ function mmEdit(){const cv=$('mm');if(!cv)return;const e=mmCur();if(!e)return;co
   el.addEventListener('blur',fin,{once:true})}
 const CHDEF=(window.SEED_CHAPTERS||[]);
 const CHORD={'الأول':1,'الاول':1,'الثاني':2,'الثانى':2,'الثالث':3,'الرابع':4,'الخامس':5,'السادس':6,'السابع':7,'الثامن':8,'التاسع':9,'العاشر':10,'الحادي عشر':11,'الحادى عشر':11,'الثاني عشر':12,'الثانى عشر':12,'الثالث عشر':13,'الرابع عشر':14,'الخامس عشر':15,'السادس عشر':16,'السابع عشر':17,'الثامن عشر':18,'التاسع عشر':19,'العشرون':20};
-function lesNum(t){const m=String(t||'').match(/(?:الدرس|المحاضرة)\s+([^\s:،]+(?:\s+[^\s:،]+)?)/);if(!m)return 0;const a=m[1].trim();if(CHORD[a])return CHORD[a];return CHORD[a.split(/\s+/)[0]]||0}
+function lesNum(t){const m=String(t||'').match(/(?:الدرس|المحاضرة)\s+(\d+|[^\s:،]+(?:\s+[^\s:،]+)?)/);if(!m)return 0;const dg=parseInt(m[1],10);if(dg)return dg;const a=m[1].trim();if(CHORD[a])return CHORD[a];return CHORD[a.split(/\s+/)[0]]||0}
 function chapterOf(e){if(!e)return '';if(e.ch)return e.ch;const n=lesNum(e.lesson);if(!n)return '';const sb=e.sub||curSub;
   for(let i=0;i<CHDEF.length;i++){const d=CHDEF[i];const ds=(typeof canon==='function')?canon(d.sub):d.sub;if(ds!==sb)continue;const to=(d.to&&d.to>0)?d.to:9999;if(n>=d.from&&n<=to)return d.ch}
   return ''}
