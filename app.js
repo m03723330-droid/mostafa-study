@@ -487,7 +487,7 @@ function randErr(){const l=errs.filter(e=>e.sub===curSub);if(!l.length){$('randB
 
 // ---------- remote control (control.json in the repo)
 const SEED=(window.SEED_HIST||null);
-const APP_BUILD='3:41';
+const APP_BUILD='3:42';
 const BUILD='build '+APP_BUILD;
 try{const _bs=document.getElementById('buildLine');if(_bs&&!_bs.textContent)_bs.textContent=BUILD}catch(e){}
 let ctlDone=ld('ctlDone',[]);
@@ -579,11 +579,19 @@ let td=ld('td',{});
 function TD(){const k=todayK();if(!td[k]){td[k]={p:{},m:{},w:0,x:{}};Object.keys(td).forEach(d=>{if(d<dkey(new Date(Date.now()-40*864e5)))delete td[d]});store('td',td)}return td[k]}
 function tdTog(g,key){const o=TD();o[g][key]=o[g][key]?0:1;store('td',td);renderToday()}
 function tdW(d){const o=TD();o.w=Math.max(0,Math.min(20,(o.w||0)+d));store('td',td);renderToday()}
-function tdTask(id){doneT(id)}
+let vOff=0;
+function viewD(){const d=new Date();d.setDate(d.getDate()+vOff);return d}
+function viewK(){return dkey(viewD())}
+function tdBackToday(){vOff=0;renderToday();window.scrollTo(0,0)}
+function vAdvance(){const cur=viewK();const L0=tasks.filter(t=>dueOn(t,cur)&&!t.tch);if(!L0.length||!L0.every(t=>t.done[cur]))return;
+  for(let j=vOff+1;j<=vOff+14;j++){const d=new Date();d.setDate(d.getDate()+j);const k=dkey(d);if(tasks.some(t=>dueOn(t,k)&&!t.tch)){vOff=j;renderToday();window.scrollTo(0,0);toast('خلصت اليوم، دخلنا '+(j===1?'بكره':DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)));return}}
+  toast('خلصت كل المهام الجاية')}
+function tdTask(id){const x=tasks.find(a=>a.id==id);if(!x)return;const k=viewK();x.done[k]=!x.done[k];saveT();
+  if(x.done[k]){const L=tasks.filter(t=>dueOn(t,k)&&!t.tch);if(L.length&&L.every(t=>t.done[k]))setTimeout(vAdvance,900)}}
 function greetWord(){const h=new Date().getHours();return h<12?'صباح الخير يا مصطفى':h<18?'مساء الخير يا مصطفى':'سهرة سعيدة يا مصطفى'}
 let habOpen=0;
-function renderToday(){const el=$('todayPage');if(!el)return;const o=TD(),tk=todayK(),n=new Date(),t=todayTimes(),nx=typeof nextPrayer==='function'?nextPrayer():null;
-  const L=tasks.filter(dueToday).filter(x=>!x.tch).sort((a,b)=>a.time.localeCompare(b.time));
+function renderToday(){const el=$('todayPage');if(!el)return;const o=TD(),tk=viewK(),n=viewD(),t=todayTimes(),nx=typeof nextPrayer==='function'?nextPrayer():null;
+  const L=tasks.filter(x=>dueOn(x,tk)).filter(x=>!x.tch).sort((a,b)=>a.time.localeCompare(b.time));
   const left=L.filter(x=>!x.done[tk]),next=left[0];
   const dots=L.length?L.map(x=>`<i class="dot${x.done[tk]?' f':''}"></i>`).join(''):'<i class="dot f"></i>';
   const rowT=x=>`<div class="trow${x.done[tk]?' done':''}${x===next?' nxt':''}" onclick="tdTask(${x.id})"><span class="tk">${x.done[tk]?'✓':''}</span><span class="tx">${esc(x.title)}${x===next?'<em class="nx">الجاي</em>':''}</span><span class="tt">${x.nt?'مرن':fmt12(x.time)}</span></div>`;
@@ -593,12 +601,12 @@ function renderToday(){const el=$('todayPage');if(!el)return;const o=TD(),tk=tod
   const w=o.w||0;
   const habits=[['q','📚 ورد'],['s','😴 نمت بدري'],['e',' رياضة']].map(([k,l])=>`<div class="chip${o.x[k]?' on':''}" onclick="tdTog('x','${k}')">${l}</div>`).join('');
   const meals=[['b','فطار'],['l','غدا'],['d','عشا']].map(([k,l])=>`<div class="chip${o.m[k]?' on':''}" onclick="tdTog('m','${k}')">${l}</div>`).join('');
-  const dl=exam?Math.ceil((new Date(exam+'T00:00:00')-n)/864e5):null;
-  el.innerHTML=`<div class="hi"><div style="flex:1"><div class="greet">${greetWord()}</div><div class="dt">${DN[n.getDay()]} ${n.getDate()}/${n.getMonth()+1}</div><div class="dots" style="margin-top:9px">${dots}</div></div></div>
-  ${L.length?`<div class="sect">دروس النهاردة</div><div class="list">${L.map(rowT).join('')}</div>`:`<div class="now calm"><div class="nowlbl">يوم فاضي</div><div class="nowt">مفيش دروس النهارده</div><div class="nowtm">استريح، أو ضيف مهامك من الجدول.</div></div>`}
+  const dl=exam?Math.ceil((new Date(exam+'T00:00:00')-new Date())/864e5):null;
+  el.innerHTML=`<div class="hi"><div style="flex:1"><div class="greet">${greetWord()}</div><div class="dt">${vOff===1?'بكره · ':''}${DN[n.getDay()]} ${n.getDate()}/${n.getMonth()+1}${vOff>0?' <span class="vback" onclick="tdBackToday()">‹ رجوع للنهارده</span>':''}</div><div class="dots" style="margin-top:9px">${dots}</div></div></div>
+  ${L.length?`<div class="sect">${vOff>0?'دروس '+(vOff===1?'بكره':DN[n.getDay()]):'دروس النهاردة'}</div><div class="list">${L.map(rowT).join('')}</div>`:`<div class="now calm"><div class="nowlbl">يوم فاضي</div><div class="nowt">مفيش دروس النهارده</div><div class="nowtm">استريح، أو ضيف مهامك من الجدول.</div></div>`}
   ${L.length&&!left.length?'<div class="alldone">خلصت كل دروس النهارده 👌</div>':''}
-  ${pray}
-  <details class="fold2"${habOpen?' open':''} ontoggle="habOpen=this.open?1:0"><summary>الصلوات والحاجات الصغيرة</summary><div class="chips" style="margin-top:12px">${pd}</div><div class="sect2">حاجات صغيرة</div><div class="chips">${habits}</div><div class="sect2">الأكل</div><div class="chips">${meals}</div><div class="sect2">من المتراكم</div>${blSuggest()}<div class="sect2">مية · ${w} من 8</div><div class="chips"><div class="chip" onclick="tdW(-1)">−</div><div class="chip" onclick="tdW(1)">+ كوباية</div></div></details> <div class="foot">${dl!==null&&dl>0?'باقي '+dl+' يوم على الامتحان · ':''}${streak()} يوم ورا بعض</div>`;
+  ${vOff>0?'':pray}
+  ${vOff>0?'':''}<details class="fold2"${vOff>0?' hidden':''}${habOpen?' open':''} ontoggle="habOpen=this.open?1:0"><summary>الصلوات والحاجات الصغيرة</summary><div class="chips" style="margin-top:12px">${pd}</div><div class="sect2">حاجات صغيرة</div><div class="chips">${habits}</div><div class="sect2">الأكل</div><div class="chips">${meals}</div><div class="sect2">من المتراكم</div>${blSuggest()}<div class="sect2">مية · ${w} من 8</div><div class="chips"><div class="chip" onclick="tdW(-1)">−</div><div class="chip" onclick="tdW(1)">+ كوباية</div></div></details> <div class="foot">${dl!==null&&dl>0?'باقي '+dl+' يوم على الامتحان · ':''}${streak()} يوم ورا بعض</div>`;
 }
 function renderProg(){const el=$('progPage');if(!el)return;
   const wk=tasks.filter(x=>x.rep==='weekly'&&!x.tch);
