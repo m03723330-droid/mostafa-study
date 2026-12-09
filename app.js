@@ -405,13 +405,14 @@ function mmEdit(){const cv=$('mm');if(!cv)return;const e=mmCur();if(!e)return;co
 const CHDEF=(window.SEED_CHAPTERS||[]);
 const CHORD={'الأول':1,'الاول':1,'الثاني':2,'الثانى':2,'الثالث':3,'الرابع':4,'الخامس':5,'السادس':6,'السابع':7,'الثامن':8,'التاسع':9,'العاشر':10,'الحادي عشر':11,'الحادى عشر':11,'الثاني عشر':12,'الثانى عشر':12,'الثالث عشر':13,'الرابع عشر':14,'الخامس عشر':15,'السادس عشر':16,'السابع عشر':17,'الثامن عشر':18,'التاسع عشر':19,'العشرون':20};
 function lesNum(t){const m=String(t||'').match(/(?:الدرس|المحاضرة)\s+(\d+|[^\s:،]+(?:\s+[^\s:،]+)?)/);if(!m)return 0;const dg=parseInt(m[1],10);if(dg)return dg;const a=m[1].trim();if(CHORD[a])return CHORD[a];return CHORD[a.split(/\s+/)[0]]||0}
+function lessonNum(e){const s=String((e&&e.lesson)||'');const m=s.match(/^\s*م\s*(\d+)/);if(m)return parseInt(m[1],10);const n=lesNum(s);return n>0?n:9999}
 function chapterOf(e){if(!e)return '';if(e.ch)return e.ch;const n=lesNum(e.lesson);if(!n)return '';const sb=e.sub||curSub;
   for(let i=0;i<CHDEF.length;i++){const d=CHDEF[i];const ds=(typeof canon==='function')?canon(d.sub):d.sub;if(ds!==sb)continue;const to=(d.to&&d.to>0)?d.to:9999;if(n>=d.from&&n<=to)return d.ch}
   return ''}
 function toggleCh(k){if(!k)return;const m=ld('chClosed',[]);const i=m.indexOf(k);if(i>=0)m.splice(i,1);else m.push(k);store('chClosed',m);renderNb()}
 function lcardHTML(e,inside){return `<div class="lcard${inside?' inside':''}" onclick="nbOpen=${e.id};renderNb()"><span class="lnum">${e.__i+1}</span><span class="lname">${esc(e.lesson)}</span>${e.sum||e.imp?'':'<em class="lch">افتح وابدأ</em>'}<span class="lar">‹</span></div>`}
 function renderNb(){const el=$('nbList');if(!el)return;
-  const l=nb.filter(x=>x.sub===curSub).sort((a,b)=>(a.at||0)-(b.at||0));
+  const l=nb.filter(x=>x.sub===curSub).sort((a,b)=>{const na=lessonNum(a),nbb=lessonNum(b);if(na!==nbb)return na-nbb;return (a.at||0)-(b.at||0)});
   if(nbOpen){const e=nb.find(x=>x.id===nbOpen);
     if(!e){nbOpen=null}
     else{const i=l.findIndex(x=>x.id===nbOpen)+1;
@@ -463,8 +464,8 @@ function randErr(){const l=errs.filter(e=>e.sub===curSub);if(!l.length){$('randB
 
 // ---------- remote control (control.json in the repo)
 const SEED=(window.SEED_HIST||null);
-const BUILD='build 2:32 ص · 9 ديسمبر';
-const APP_BUILD='3:25';
+const APP_BUILD='3:35';
+const BUILD='build '+APP_BUILD;
 let ctlDone=ld('ctlDone',[]);
 const hid=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1000000007;return h};
 function edNow(){const e=nb.find(function(x){return x&&x.id===nbOpen});if(e)e.ed=1}
