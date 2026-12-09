@@ -418,14 +418,14 @@ function renderNb(){const el=$('nbList');if(!el)return;
     else{const i=l.findIndex(x=>x.id===nbOpen)+1;
       el.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap;margin:0"><button class="ghost" style="flex:0 0 auto" onclick="nbOpen=null;renderNb()">→ رجوع</button><span class="mut" style="flex:1;text-align:center">الدرس ${i}</span><button class="ghost" style="flex:0 0 auto" onclick="nbLoad(${e.id})">✏️</button></div>
         <h2 style="margin:14px 0 2px;line-height:1.6">${esc(e.lesson)}</h2>
-        <div class="blbl">خريطة الدرس</div>
-        <div class="mmwrap"><div class="mmbar"><button class="mmb" onclick="mmAdd()">➕ عقدة</button><button class="mmb" id="mmLinkBtn" onclick="mmLinkStart()">🔗 وصّل</button><button class="mmb" onclick="mmDel()">🗑 امسح</button><button class="mmb" onclick="mmEdit()">✏️ اكتب</button></div>
+        <div class="blbl">خريطة الدرس <span style="float:left"><button class="mmb" onclick="rmToggle()">${rmViewMode()==='radial'?'🧩 الخريطة القديمة':'🕸 خريطة دائرية'}</button></span></div>
+        ${rmViewMode()==='radial'?rmSVG(e):`<div class="mmwrap"><div class="mmbar"><button class="mmb" onclick="mmAdd()">➕ عقدة</button><button class="mmb" id="mmLinkBtn" onclick="mmLinkStart()">🔗 وصّل</button><button class="mmb" onclick="mmDel()">🗑 امسح</button><button class="mmb" onclick="mmEdit()">✏️ اكتب</button></div>
           <div class="mm" id="mm"><svg class="mmlinks" id="mmlinks"></svg>${mmGet(e).nodes.map(n=>`<div class="mmn${n.root?' root':''}${mmSel===n.id?' sel':''} k-${n.k||'t'}" data-id="${n.id}" style="left:${n.x==null?'50%':n.x+'px'};top:${n.y==null?'50%':n.y+'px'}">${esc(n.txt)}</div>`).join('')}</div>
-          <div class="mmhint" id="mmhint">دوس على أي عقدة تختارها، وبعدين استخدم الزرار: تضيف تحتها، تربطها، أو تمسحها.</div></div>
+          <div class="mmhint" id="mmhint">دوس على أي عقدة تختارها، وبعدين استخدم الزرار: تضيف تحتها، تربطها، أو تمسحها.</div></div>`}
         <div class="rule"></div>
         <div class="imp"><div class="ilbl">⭐ المستر قال مهم <span style="cursor:pointer;float:left" onclick="impEdit()">✏️</span></div><div class="itxt" id="impTxt">${e.imp?esc(e.imp):'<span class="mut">دوس ✏️ واكتب اللي المستر قال عليه</span>'}</div></div>
         <div class="row" style="margin-top:14px"><button class="ghost" style="width:100%" onclick="nbDel(${e.id})">🗑 امسح الدرس</button></div></div>`;
-      mmBind();return}}
+      mmBind();rmApply();return}}
   const plan=[];tasks.filter(t=>t.rep==='weekly'&&!t.tch).forEach(t=>{const ti=String(t.title),s0=canon(ti.split('·')[0].trim()),les=ti.split('·').slice(1).join('·').trim()||ti;
     if(s0===curSub&&!l.some(x=>x.lesson===les)&&!plan.includes(les))plan.push(les)});
   l.forEach((e,i)=>{e.__i=i});
@@ -645,3 +645,156 @@ if('serviceWorker' in navigator){
     location.reload();
   }).catch(function(){});
 }catch(e){}})();
+
+// ---------- radial mind map (circles, curved branches, tap to open a branch) ----------
+let rmZoom=0,rmNatW=400,rmOpen={};
+function rmViewMode(){const k='mmv_'+(curSub||'');let v=ld(k,'');if(!v)v=(curSub==='إنجليزي')?'radial':'old';return v}
+function rmToggle(){const k='mmv_'+(curSub||'');store(k,rmViewMode()==='radial'?'old':'radial');renderNb()}
+let rmCur=null;
+function rmKids(id){return ((rmCur&&rmCur.kids[id])||[]).map(c=>(rmCur.byId||{})[c]).filter(Boolean)}
+function rmOpens(id){
+  const ch=rmKids(id);if(!ch.length)return false;
+  const d=(rmCur&&rmCur.depth[id])||0;if(d<2)return true;
+  return !ch.every(c=>((rmCur.kids[c.id]||[]).length===0));
+}
+function rmNode(id){
+  const d=(rmCur&&rmCur.depth[id])||0;
+  if(d>=2&&!rmOpens(id)){rmSheet(id);return}
+  const was=!!rmOpen[id];rmOpen[id]=was?0:1;
+  if(!was)rmZoom=100;
+  renderNb()}
+function rmSheet(id){
+  const m=rmCur;if(!m)return;const n=(m.byId||{})[id];if(!n)return;
+  const pt=((m.byId||{})[m.par[id]]||{}).txt||'';
+  const labs=pt.indexOf('كلمات')>=0?['المعنى','افتكرها كده']:(pt.indexOf('جرامر')>=0?['القاعدة','خطوات الحل','مثال محلول']:[]);
+  let h='<div class="rmsk" onclick="rmSheetClose()"></div><div class="rmcard"><div class="rmct">'+esc(n.txt)+'</div>';
+  rmKids(id).forEach((c,i)=>{
+    const lb=labs[i]||'';h+='<div class="rmrow">'+(lb?'<div class="rmlb">'+esc(lb)+'</div>':'')+'<div class="rmtx">'+esc(c.txt)+'</div></div>'});
+  h+='<button class="rmbtn" onclick="rmSheetClose()">تمام</button></div>';
+  const w=document.createElement('div');w.id='rmWrap';w.innerHTML=h;document.body.appendChild(w)}
+function rmSheetClose(){const w=document.getElementById('rmWrap');if(w)w.remove()}
+function rmApply(){const el=document.getElementById('rmSvg');if(!el)return;let z=rmZoom;
+  if(z<=0){const b=document.querySelector('.rmbox');const fit=(b&&rmNatW)?((b.clientWidth-10)/rmNatW*100):100;z=Math.max(40,Math.min(100,Math.max(fit,62)))}
+  el.style.width=Math.round(rmNatW*z/100)+'px';const l=document.getElementById('rmZv');if(l)l.textContent=Math.round(z)+'%'}
+function rmZoomSet(z){rmZoom=z;rmApply()}
+function rmZoomFit(){rmZoom=0;rmApply()}
+const rmCv=(()=>{try{const c=document.createElement('canvas');return c.getContext('2d')}catch(e){return null}})();
+function rmW(t,fs){if(!rmCv)return String(t).length*fs*0.52;rmCv.font='600 '+fs+'px system-ui, sans-serif';return rmCv.measureText(String(t)).width}
+function rmIsAr(t){return /[\u0600-\u06FF]/.test(String(t))}
+function rmFit(t,r){
+  const raw=String(t||'').trim()||' ';
+  const words=raw.split(/\s+/);
+  const inside=(lines,fs)=>{const lh=fs*1.16;
+    for(let i=0;i<lines.length;i++){const w=rmW(lines[i],fs)/2;
+      const yc=Math.abs((i-(lines.length-1)/2)*lh)+fs*0.62;
+      const rr=r-5;if(w*w+yc*yc>rr*rr)return false}
+    return true};
+  for(let fs=12.5;fs>=7;fs-=0.5){
+    const lines=[];let cur='';
+    for(let i=0;i<words.length;i++){const w=words[i];const t2=cur?cur+' '+w:w;
+      if(!cur||rmW(t2,fs)<=1.5*r)cur=t2;else{lines.push(cur);cur=w}}
+    if(cur)lines.push(cur);
+    if(inside(lines,fs))return{fs:fs,lines:lines}}
+  return{fs:7,lines:[raw]}}
+function rmTree(m){
+  const byId={},par={},kids={};
+  (m.nodes||[]).forEach(n=>byId[n.id]=n);
+  (m.links||[]).forEach(l=>{const a=l.a,b=l.b;if(!byId[a]||!byId[b]||a===b)return;
+    if(par[b]==null){par[b]=a;(kids[a]=kids[a]||[]).push(b)}});
+  const root=m.nodes.find(n=>n.root&&par[n.id]==null)||m.nodes.find(n=>par[n.id]==null)||m.nodes[0];
+  if(root)m.nodes.forEach(n=>{if(n.id!==root.id&&par[n.id]==null){par[n.id]=root.id;(kids[root.id]=kids[root.id]||[]).push(n.id)}});
+  return{byId:byId,par:par,kids:kids,root:root}}
+function rmLayout(m){
+  const T=rmTree(m),byId=T.byId,par=T.par,kids=T.kids,root=T.root;
+  if(!root)return{nodes:[],edges:[],w:220,h:220};
+  rmCur={byId:byId,kids:kids,par:par,depth:null};
+  const vis={},depth={},q=[[root.id,0]];vis[root.id]=1;depth[root.id]=0;
+  while(q.length){const it=q.shift(),id=it[0],d=it[1];
+    const ch=(kids[id]||[]).filter(c=>byId[c]);
+    const auto=(d<1)||(d===1&&ch.length<=12);
+    if(auto||rmOpen[id])ch.forEach(c=>{if(!vis[c]){vis[c]=1;depth[c]=d+1;q.push([c,d+1])}})}
+  rmCur.depth=depth;
+  const ids=Object.keys(vis);
+  const nr={};
+  ids.forEach(id=>{const t=String((byId[id]||{}).txt||'');
+    const isWord=depth[id]===2&&(kids[id]||[]).length>0;
+    nr[id]=Math.max(isWord?30:32,Math.min(58,15+3.6*Math.sqrt(t.length)))});
+  const lv={};
+  const cnt=id=>{if(lv[id]!=null)return lv[id];const k=(kids[id]||[]).filter(c=>vis[c]);
+    if(!k.length)return lv[id]=1;let s=0;k.forEach(c=>s+=cnt(c));return lv[id]=s};
+  cnt(root.id);
+  const ang={};
+  const assign=(id,start,span)=>{ang[id]={a:start+span/2,span:span};
+    const k=(kids[id]||[]).filter(c=>vis[c]);const tot=cnt(id)||1;let s=start;
+    k.forEach(c=>{const w=cnt(c),sp=span*w/tot;assign(c,s,sp);s+=sp})};
+  assign(root.id,-Math.PI/2,2*Math.PI);
+  const Rpos={};Rpos[root.id]=0;
+  const maxD=ids.reduce((m,i)=>Math.max(m,depth[i]),0);
+  let prevR=0,prevMaxR=nr[root.id];
+  for(let d=1;d<=maxD;d++){
+    const ring=ids.filter(i=>depth[i]===d).sort((x,y)=>ang[x].a-ang[y].a);
+    if(!ring.length)continue;
+    const rmax=ring.reduce((m,c)=>Math.max(m,nr[c]),0);
+    let R=prevR+prevMaxR+rmax+26,i=0;
+    while(i<ring.length){
+      const chunk=[];let j=i;
+      while(j<ring.length){
+        const a2=ang[ring[j]].a,r2=nr[ring[j]];
+        let ok=true;
+        for(let k=0;k<chunk.length;k++){
+          const ak=ang[chunk[k]].a,rk=nr[chunk[k]];
+          let dd=Math.abs(ak-a2);if(dd>Math.PI)dd=2*Math.PI-dd;
+          if(dd<(rk+r2+10)/R){ok=false;break}
+        }
+        if(!ok)break;
+        chunk.push(ring[j]);j++;
+      }
+      if(!chunk.length){chunk.push(ring[i]);j=i+1}
+      chunk.forEach(c=>{Rpos[c]=R});
+      i=j;R+=2*rmax+24;
+    }
+    prevR=R-(2*rmax+24);prevMaxR=rmax;
+  }
+  const P={};let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+  ids.forEach(id=>{const a=ang[id].a,r=Rpos[id]||0;
+    const x=Math.cos(a)*r,y=Math.sin(a)*r;P[id]={x:x,y:y};
+    if(x-nr[id]<minX)minX=x-nr[id];if(x+nr[id]>maxX)maxX=x+nr[id];
+    if(y-nr[id]<minY)minY=y-nr[id];if(y+nr[id]>maxY)maxY=y+nr[id]});
+  const pad=18,ox=-minX+pad,oy=-minY+pad;
+  ids.forEach(id=>{P[id].x+=ox;P[id].y+=oy});
+  const nodes=ids.map(id=>{const n=byId[id],f=rmFit(n.txt,nr[id]);
+    const allk=(kids[id]||[]).filter(c=>byId[c]);
+    const leafKids=allk.length>0&&allk.every(c=>(kids[c]||[]).length===0);
+    const hid=(allk.length&&!(leafKids&&(depth[id]||0)>=2))?allk.filter(c=>!vis[c]).length:0;
+    return{id:id,txt:String(n.txt||''),x:P[id].x,y:P[id].y,r:nr[id],depth:depth[id]||0,
+      fs:f.fs,lines:f.lines,hid:hid,open:!!rmOpen[id]}});
+  const edges=[];
+  ids.forEach(id=>{const p=par[id];if(p==null||!P[p]||!vis[p])return;
+    const a=P[p],b=P[id],a1=Math.atan2(b.y-a.y,b.x-a.x);
+    const sx=a.x+Math.cos(a1)*(nr[p]*0.94),sy=a.y+Math.sin(a1)*(nr[p]*0.94);
+    const ex=b.x-Math.cos(a1)*(nr[id]*0.94),ey=b.y-Math.sin(a1)*(nr[id]*0.94);
+    const dx=ex-sx,dy=ey-sy,len=Math.hypot(dx,dy)||1,bend=len*0.10;
+    const cx=(sx+ex)/2-dy/len*bend,cy=(sy+ey)/2+dx/len*bend;
+    edges.push('M'+sx.toFixed(1)+' '+sy.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+ex.toFixed(1)+' '+ey.toFixed(1));});
+  return{nodes:nodes,edges:edges,w:(maxX-minX)+pad*2,h:(maxY-minY)+pad*2}}
+function rmSVG(e){
+  const m=mmGet(e),L=rmLayout(m);
+  const W=Math.max(220,Math.round(L.w)),H=Math.max(220,Math.round(L.h));
+  rmNatW=W;
+  let s='<div class="rmwrap"><div class="rmbar2"><button class="mmb" onclick="rmZoomFit()">⤢ الكل</button><button class="mmb" onclick="rmZoomSet(100)">100%</button><button class="mmb" onclick="rmZoomSet(150)">＋</button><button class="mmb" onclick="rmZoomSet(200)">＋＋</button><span class="mut" id="rmZv" style="font-size:11px">'+Math.round(rmZoom>0?rmZoom:100)+'%</span></div>';
+  s+='<div class="rmbox"><svg id="rmSvg" viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">';
+  L.edges.forEach(d=>{s+='<path d="'+d+'" fill="none" stroke="#c8b795" stroke-width="2.2" stroke-linecap="round"/>'});
+  L.nodes.forEach(n=>{
+    const cls=n.depth===0?'rmRoot':(n.depth===1?'rmL1':'rmL2');
+    s+='<g class="rmN" onclick="rmNode(\''+n.id+'\')">';
+    s+='<circle cx="'+n.x.toFixed(1)+'" cy="'+n.y.toFixed(1)+'" r="'+n.r.toFixed(1)+'" class="'+cls+(n.hid?' hasmore':'')+'"/>';
+    const dir=rmIsAr(n.txt)?'rtl':'ltr';
+    const lh=n.fs*1.16,y0=n.y-(n.lines.length-1)*lh/2;
+    n.lines.forEach((ln,i)=>{s+='<text x="'+n.x.toFixed(1)+'" y="'+(y0+i*lh).toFixed(1)+'" text-anchor="middle" dominant-baseline="central" style="font-size:'+n.fs+'px;direction:'+dir+'" class="rmT'+(n.depth===0?' root':'')+'">'+esc(ln)+'</text>'});
+    if(n.hid){
+      const bx=n.x+n.r*0.74,by=n.y+n.r*0.74;
+      s+='<circle cx="'+bx.toFixed(1)+'" cy="'+by.toFixed(1)+'" r="9.5" class="rmBadge"/>';
+      s+='<text x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" font-size="10" text-anchor="middle" dominant-baseline="central" class="rmBadgeT">'+n.hid+'</text>'}
+    s+='</g>'});
+  s+='</svg></div><div class="mmhint">دوس على أي دايرة فيها رقم تفتح اللي جواها. اسحب بإيدك تحرّك الخريطة، و＋ تكبّرها.</div></div>';
+  return s}
