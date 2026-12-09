@@ -440,10 +440,11 @@ function mmJump(id){
   window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
 }
 function renderNb(){const el=$('nbList');if(!el)return;
-  const l=nb.filter(x=>x.sub===curSub).sort((a,b)=>{const na=lessonNum(a),nbb=lessonNum(b);if(na!==nbb)return na-nbb;return (a.at||0)-(b.at||0)});
+  const ENR={words:1,grammar:2,method:3,essay:4,drill:5},enk=x=>{const m=/^en-u(\d)-([a-z]+)/.exec(x.seed||'');return m?[+m[1],ENR[m[2]]||9]:null};
+  const l=nb.filter(x=>x.sub===curSub).sort((a,b)=>{const ka=enk(a),kb=enk(b);if(ka&&kb)return (ka[0]-kb[0])||(ka[1]-kb[1]);const na=lessonNum(a),nbb=lessonNum(b);if(na!==nbb)return na-nbb;return (a.at||0)-(b.at||0)});
   if(nbOpen){const e=nb.find(x=>x.id===nbOpen);
     if(!e){nbOpen=null}
-    else{const i=l.findIndex(x=>x.id===nbOpen)+1;
+    else{const i=l.findIndex(x=>x.id===nbOpen)+1;if(window.nbPlainPage&&/^en-u\d-(words|grammar)-simple$/.test(e.seed||'')){el.innerHTML=nbPlainPage(e,i);return}
       el.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap;margin:0"><button class="ghost" style="flex:0 0 auto" onclick="nbOpen=null;renderNb()">→ رجوع</button><span class="mut" style="flex:1;text-align:center">الدرس ${i}</span><button class="ghost" style="flex:0 0 auto" onclick="nbLoad(${e.id})">✏️</button></div> <h2 style="margin:14px 0 2px;line-height:1.6">${esc(e.lesson)}</h2> <div class="blbl">خريطة الدرس ${curSub==='إنجليزي'?'':`<span style="float:left"><button class="mmb" onclick="rmToggle()">${rmViewMode()==='radial'?'الخريطة القديمة':'خريطة دائرية'}</button></span>`}</div>${nbJumpBar(e)}
         ${rmViewMode()==='radial'?rmSVG(e):`<div class="mmwrap"><div class="mmbar"><button class="mmb" onclick="mmAdd()">＋ عقدة</button><button class="mmb" id="mmLinkBtn" onclick="mmLinkStart()">وصّل</button><button class="mmb" onclick="mmDel()">🗑 امسح</button><button class="mmb" onclick="mmEdit()">✏️ اكتب</button></div> <div class="mm" id="mm"><svg class="mmlinks" id="mmlinks"></svg>${mmGet(e).nodes.map(n=>`<div class="mmn${n.root?' root':''}${mmSel===n.id?' sel':''} k-${n.k||'t'}" data-id="${n.id}" style="left:${n.x==null?'50%':n.x+'px'};top:${n.y==null?'50%':n.y+'px'}">${nbNodeTxt(n.txt)}</div>`).join('')}</div> <div class="mmhint" id="mmhint">دوس على أي عقدة تختارها، وبعدين استخدم الزرار: تضيف تحتها، تربطها، أو تمسحها.</div></div>`}
         <div class="rule"></div> <div class="imp"><div class="ilbl">⭐ المستر قال مهم <span style="cursor:pointer;float:left" onclick="impEdit()">✏️</span></div><div class="itxt" id="impTxt">${e.imp?esc(e.imp):'<span class="mut">دوس ✏️ واكتب اللي المستر قال عليه</span>'}</div></div> <div class="row" style="margin-top:14px"><button class="ghost" style="width:100%" onclick="nbDel(${e.id})">🗑 امسح الدرس</button></div></div>`;
@@ -502,6 +503,7 @@ function seedLesson(){
     const before=nb.length;
     nb=nb.filter(function(x){if(!x)return false;
       if(rIds.indexOf(x.id)>-1)return false;
+      if((window.SEED_SUPERSEDED||[]).indexOf(x.id)>-1&&!x.ed)return false;
       if(rLes.indexOf(x.lesson)>-1)return false;
       return true});
     if(nb.length!==before)changed=true;
