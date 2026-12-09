@@ -282,7 +282,7 @@ const CANON={'فرنسي':'فرنساوي'},ALIAS={'فرنساوي':['فرنسي
 let subjects=[...new Set((ld('subjects',null)||['إحصاء','جغرافيا','تاريخ','عربي','إنجليزي','فرنسي']).map(canon))];let curSub=null;
 errs.forEach(e=>{if(e.sub){e.sub=canon(e.sub);if(!subjects.includes(e.sub))subjects.push(e.sub)}});store('subjects',subjects);store('errs',errs);
 const SUG=['أحياء','كيمياء','فيزياء','فلسفة','علم نفس','جيولوجيا','إحصاء'];
-const ICON={'إحصاء':'📊','تاريخ':'🏛️','جغرافيا':'🌍','أحياء':'🧬','كيمياء':'⚗️','فيزياء':'⚛️','عربي':'📚','إنجليزي':"<svg viewBox='0 0 24 24' width='1em' height='1em' style='vertical-align:-0.12em'><path d='M4 20 12 4l8 16M7.6 14h8.8' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>",'فرنسي':'🇫🇷','فلسفة':'💭','علم نفس':'🧠','جيولوجيا':'🪨'};
+const ICON={'إحصاء':'📊','تاريخ':'🏛️','جغرافيا':'🌍','أحياء':'🧬','كيمياء':'⚗️','فيزياء':'⚛️','عربي':'📚','إنجليزي':'','فرنسي':'🇫🇷','فلسفة':'💭','علم نفس':'🧠','جيولوجيا':'🪨'};
 function renderErr(){
   $('eHome').style.display=curSub?'none':'block';$('eFolder').style.display=curSub?'block':'none';
   if(!curSub){
@@ -411,13 +411,41 @@ function chapterOf(e){if(!e)return '';if(e.ch)return e.ch;const n=lesNum(e.lesso
   return ''}
 function toggleCh(k){if(!k)return;const m=ld('chClosed',[]);const i=m.indexOf(k);if(i>=0)m.splice(i,1);else m.push(k);store('chClosed',m);renderNb()}
 function lcardHTML(e,inside){return `<div class="lcard${inside?' inside':''}" onclick="nbOpen=${e.id};renderNb()"><span class="lnum">${e.__i+1}</span><span class="lname">${esc(e.lesson)}</span>${e.sum||e.imp?'':'<em class="lch">افتح وابدأ</em>'}<span class="lar">‹</span></div>`}
+function nbNodeTxt(t){
+  if(curSub!=='إنجليزي')return esc(t);
+  const parts=String(t||'').split('•').map(function(x){return x.trim()}).filter(function(x){return x.length});
+  if(parts.length<2)return esc(t);
+  return parts.map(function(p){
+    const m=p.match(/^مثال\s*:?\s*([\s\S]*)$/);
+    if(m)return '<div class="nbl ex"><span class="exl">مثال</span><span class="exs" dir="ltr">'+esc(m[1])+'</span></div>';
+    return '<div class="nbl">'+esc(p)+'</div>';
+  }).join('');
+}
+function nbJumpBar(e){
+  if(curSub!=='إنجليزي')return '';
+  let m;try{m=mmGet(e)}catch(err){return ''}
+  const ns=(m&&m.nodes)||[];
+  const secs=ns.filter(function(n){return n&&n.k==='b'});
+  if(secs.length<2)return '';
+  return '<div class="jbar">'+secs.map(function(n){
+    const t=String(n.txt||'').replace(/\s+/g,' ');
+    const lbl=t.length>26?t.slice(0,26)+'…':t;
+    return '<button class="jch" onclick="mmJump(\''+n.id+'\')">'+esc(lbl)+'</button>';
+  }).join('')+'</div>';
+}
+function mmJump(id){
+  const el=document.querySelector('.mmn[data-id="'+id+'"]');
+  if(!el)return;
+  const y=el.getBoundingClientRect().top+window.scrollY-130;
+  window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+}
 function renderNb(){const el=$('nbList');if(!el)return;
   const l=nb.filter(x=>x.sub===curSub).sort((a,b)=>{const na=lessonNum(a),nbb=lessonNum(b);if(na!==nbb)return na-nbb;return (a.at||0)-(b.at||0)});
   if(nbOpen){const e=nb.find(x=>x.id===nbOpen);
     if(!e){nbOpen=null}
     else{const i=l.findIndex(x=>x.id===nbOpen)+1;
-      el.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap;margin:0"><button class="ghost" style="flex:0 0 auto" onclick="nbOpen=null;renderNb()">→ رجوع</button><span class="mut" style="flex:1;text-align:center">الدرس ${i}</span><button class="ghost" style="flex:0 0 auto" onclick="nbLoad(${e.id})">✏️</button></div> <h2 style="margin:14px 0 2px;line-height:1.6">${esc(e.lesson)}</h2> <div class="blbl">خريطة الدرس <span style="float:left"><button class="mmb" onclick="rmToggle()">${rmViewMode()==='radial'?'الخريطة القديمة':'خريطة دائرية'}</button></span></div>
-        ${rmViewMode()==='radial'?rmSVG(e):`<div class="mmwrap"><div class="mmbar"><button class="mmb" onclick="mmAdd()">＋ عقدة</button><button class="mmb" id="mmLinkBtn" onclick="mmLinkStart()">🔗 وصّل</button><button class="mmb" onclick="mmDel()">🗑 امسح</button><button class="mmb" onclick="mmEdit()">✏️ اكتب</button></div> <div class="mm" id="mm"><svg class="mmlinks" id="mmlinks"></svg>${mmGet(e).nodes.map(n=>`<div class="mmn${n.root?' root':''}${mmSel===n.id?' sel':''} k-${n.k||'t'}" data-id="${n.id}" style="left:${n.x==null?'50%':n.x+'px'};top:${n.y==null?'50%':n.y+'px'}">${esc(n.txt)}</div>`).join('')}</div> <div class="mmhint" id="mmhint">دوس على أي عقدة تختارها، وبعدين استخدم الزرار: تضيف تحتها، تربطها، أو تمسحها.</div></div>`}
+      el.innerHTML=`<div class="card"><div class="row" style="flex-wrap:nowrap;margin:0"><button class="ghost" style="flex:0 0 auto" onclick="nbOpen=null;renderNb()">→ رجوع</button><span class="mut" style="flex:1;text-align:center">الدرس ${i}</span><button class="ghost" style="flex:0 0 auto" onclick="nbLoad(${e.id})">✏️</button></div> <h2 style="margin:14px 0 2px;line-height:1.6">${esc(e.lesson)}</h2> <div class="blbl">خريطة الدرس ${curSub==='إنجليزي'?'':`<span style="float:left"><button class="mmb" onclick="rmToggle()">${rmViewMode()==='radial'?'الخريطة القديمة':'خريطة دائرية'}</button></span>`}</div>${nbJumpBar(e)}
+        ${rmViewMode()==='radial'?rmSVG(e):`<div class="mmwrap"><div class="mmbar"><button class="mmb" onclick="mmAdd()">＋ عقدة</button><button class="mmb" id="mmLinkBtn" onclick="mmLinkStart()">وصّل</button><button class="mmb" onclick="mmDel()">🗑 امسح</button><button class="mmb" onclick="mmEdit()">✏️ اكتب</button></div> <div class="mm" id="mm"><svg class="mmlinks" id="mmlinks"></svg>${mmGet(e).nodes.map(n=>`<div class="mmn${n.root?' root':''}${mmSel===n.id?' sel':''} k-${n.k||'t'}" data-id="${n.id}" style="left:${n.x==null?'50%':n.x+'px'};top:${n.y==null?'50%':n.y+'px'}">${nbNodeTxt(n.txt)}</div>`).join('')}</div> <div class="mmhint" id="mmhint">دوس على أي عقدة تختارها، وبعدين استخدم الزرار: تضيف تحتها، تربطها، أو تمسحها.</div></div>`}
         <div class="rule"></div> <div class="imp"><div class="ilbl">⭐ المستر قال مهم <span style="cursor:pointer;float:left" onclick="impEdit()">✏️</span></div><div class="itxt" id="impTxt">${e.imp?esc(e.imp):'<span class="mut">دوس ✏️ واكتب اللي المستر قال عليه</span>'}</div></div> <div class="row" style="margin-top:14px"><button class="ghost" style="width:100%" onclick="nbDel(${e.id})">🗑 امسح الدرس</button></div></div>`;
       mmBind();rmApply();return}}
   const plan=[];tasks.filter(t=>t.rep==='weekly'&&!t.tch).forEach(t=>{const ti=String(t.title),s0=canon(ti.split('·')[0].trim()),les=ti.split('·').slice(1).join('·').trim()||ti;
@@ -638,7 +666,7 @@ if('serviceWorker' in navigator){
 
 // ---------- radial mind map (circles, curved branches, tap to open) ----------
 let rmZoom=0,rmNatW=400,rmOpen={},rmCur=null;
-function rmViewMode(){const k='mmv_'+(curSub||'');let v=ld(k,'');if(!v)v=(curSub==='إنجليزي')?'radial':'old';return v}
+function rmViewMode(){const k='mmv_'+(curSub||'');let v=ld(k,'');if(!v)v='old';return v}
 function rmToggle(){const k='mmv_'+(curSub||'');store(k,rmViewMode()==='radial'?'old':'radial');renderNb()}
 function rmApply(){const el=document.getElementById('rmSvg');if(!el)return;let z=rmZoom;
   const b=document.querySelector('.rmbox');const fit=(b&&rmNatW)?((b.clientWidth-26)/rmNatW*100):100;
