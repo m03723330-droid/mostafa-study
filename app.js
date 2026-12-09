@@ -483,7 +483,7 @@ function seedLesson(){
       if(!S||!S.map)return;
       if(nb.some(function(x){return x&&x.id===S.id}))return;
       const sb=(typeof canon==='function')?canon(S.sub):S.sub;
-      nb.push({id:S.id,at:Date.now(),seed:S.key,sub:sb,lesson:S.lesson,sum:S.sum||'',imp:S.imp||'',map:mmImport(S.map,S.lesson)});
+      nb.push({id:S.id,at:Date.now(),seed:S.key,sub:sb,lesson:S.lesson,sum:S.sum||'',imp:S.imp||'',ch:S.ch||'',map:mmImport(S.map,S.lesson)});
       changed=true;
     });
     if(changed)store('nb',nb);
