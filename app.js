@@ -483,6 +483,7 @@ function seedLesson(){
       if(!S||!S.map)return;
       if(nb.some(function(x){return x&&x.id===S.id}))return;
       const sb=(typeof canon==='function')?canon(S.sub):S.sub;
+      if(subjects.indexOf(sb)<0){subjects.push(sb);store('subjects',subjects);changed=true}
       nb.push({id:S.id,at:Date.now(),seed:S.key,sub:sb,lesson:S.lesson,sum:S.sum||'',imp:S.imp||'',ch:S.ch||'',map:mmImport(S.map,S.lesson)});
       changed=true;
     });
