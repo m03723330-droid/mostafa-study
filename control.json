@@ -172,6 +172,78 @@
    "title": "إحصاء · متراكم",
    "date": "2026-12-15",
    "notime": 1
+  },
+  {
+   "id": "wk3-del-1",
+   "op": "deleteTask",
+   "match": "إحصاء · جديد"
+  },
+  {
+   "id": "wk3-del-2",
+   "op": "deleteTask",
+   "match": "فرنساوي · جديد"
+  },
+  {
+   "id": "wk3-del-3",
+   "op": "deleteTask",
+   "match": "جغرافيا · جديد"
+  },
+  {
+   "id": "wk3-del-4",
+   "op": "deleteTask",
+   "match": "إنجليزي · جديد"
+  },
+  {
+   "id": "wk3-del-5",
+   "op": "deleteTask",
+   "match": "عربي · جديد"
+  },
+  {
+   "id": "wk3-del-6",
+   "op": "deleteTask",
+   "match": "تاريخ · جديد"
+  },
+  {
+   "id": "wk3-w-1",
+   "op": "addTask",
+   "title": "إحصاء · جديد",
+   "dow": 5,
+   "time": "17:00"
+  },
+  {
+   "id": "wk3-w-2",
+   "op": "addTask",
+   "title": "فرنساوي · جديد",
+   "dow": 6,
+   "time": "08:00"
+  },
+  {
+   "id": "wk3-w-3",
+   "op": "addTask",
+   "title": "جغرافيا · جديد",
+   "dow": 0,
+   "time": "13:00"
+  },
+  {
+   "id": "wk3-w-4",
+   "op": "addTask",
+   "title": "إنجليزي · جديد",
+   "dow": 1,
+   "time": "05:00"
+  },
+  {
+   "id": "wk3-w-5",
+   "op": "addTask",
+   "title": "عربي · جديد",
+   "dow": 2,
+   "time": "13:00"
+  },
+  {
+   "id": "wk3-w-6",
+   "op": "addTask",
+   "title": "تاريخ · جديد",
+   "dow": 2,
+   "time": "16:00"
   }
  ]
 }
