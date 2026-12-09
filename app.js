@@ -404,7 +404,7 @@ function mmEdit(){const cv=$('mm');if(!cv)return;const e=mmCur();if(!e)return;co
   el.addEventListener('blur',fin,{once:true})}
 const CHDEF=(window.SEED_CHAPTERS||[]);
 const CHORD={'الأول':1,'الاول':1,'الثاني':2,'الثانى':2,'الثالث':3,'الرابع':4,'الخامس':5,'السادس':6,'السابع':7,'الثامن':8,'التاسع':9,'العاشر':10,'الحادي عشر':11,'الحادى عشر':11,'الثاني عشر':12,'الثانى عشر':12,'الثالث عشر':13,'الرابع عشر':14,'الخامس عشر':15,'السادس عشر':16,'السابع عشر':17,'الثامن عشر':18,'التاسع عشر':19,'العشرون':20};
-function lesNum(t){const m=String(t||'').match(/الدرس\s+([^\s:،]+(?:\s+[^\s:،]+)?)/);if(!m)return 0;const a=m[1].trim();if(CHORD[a])return CHORD[a];return CHORD[a.split(/\s+/)[0]]||0}
+function lesNum(t){const m=String(t||'').match(/(?:الدرس|المحاضرة)\s+([^\s:،]+(?:\s+[^\s:،]+)?)/);if(!m)return 0;const a=m[1].trim();if(CHORD[a])return CHORD[a];return CHORD[a.split(/\s+/)[0]]||0}
 function chapterOf(e){if(!e)return '';if(e.ch)return e.ch;const n=lesNum(e.lesson);if(!n)return '';const sb=e.sub||curSub;
   for(let i=0;i<CHDEF.length;i++){const d=CHDEF[i];const ds=(typeof canon==='function')?canon(d.sub):d.sub;if(ds!==sb)continue;const to=(d.to&&d.to>0)?d.to:9999;if(n>=d.from&&n<=to)return d.ch}
   return ''}
@@ -419,7 +419,7 @@ function renderNb(){const el=$('nbList');if(!el)return;
         <h2 style="margin:14px 0 2px;line-height:1.6">${esc(e.lesson)}</h2>
         <div class="blbl">خريطة الدرس</div>
         <div class="mmwrap"><div class="mmbar"><button class="mmb" onclick="mmAdd()">➕ عقدة</button><button class="mmb" id="mmLinkBtn" onclick="mmLinkStart()">🔗 وصّل</button><button class="mmb" onclick="mmDel()">🗑 امسح</button><button class="mmb" onclick="mmEdit()">✏️ اكتب</button></div>
-          <div class="mm" id="mm"><svg class="mmlinks" id="mmlinks"></svg>${mmGet(e).nodes.map(n=>`<div class="mmn${n.root?' root':''}${mmSel===n.id?' sel':''}" data-id="${n.id}" style="left:${n.x==null?'50%':n.x+'px'};top:${n.y==null?'50%':n.y+'px'}">${esc(n.txt)}</div>`).join('')}</div>
+          <div class="mm" id="mm"><svg class="mmlinks" id="mmlinks"></svg>${mmGet(e).nodes.map(n=>`<div class="mmn${n.root?' root':''}${mmSel===n.id?' sel':''} k-${n.k||'t'}" data-id="${n.id}" style="left:${n.x==null?'50%':n.x+'px'};top:${n.y==null?'50%':n.y+'px'}">${esc(n.txt)}</div>`).join('')}</div>
           <div class="mmhint" id="mmhint">دوس على أي عقدة تختارها، وبعدين استخدم الزرار: تضيف تحتها، تربطها، أو تمسحها.</div></div>
         <div class="rule"></div>
         <div class="imp"><div class="ilbl">⭐ المستر قال مهم <span style="cursor:pointer;float:left" onclick="impEdit()">✏️</span></div><div class="itxt" id="impTxt">${e.imp?esc(e.imp):'<span class="mut">دوس ✏️ واكتب اللي المستر قال عليه</span>'}</div></div>
