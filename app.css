@@ -1,3 +1,4 @@
+
 :root{--bg:#faf5ea;--c1:#6e7c46;--c2:#55632f;--c3:#8b9861;--card:#fffdf7;--bd:rgba(96,80,58,.16);--tx:#2f2b24;--mut:#7c7367}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100%}
@@ -77,3 +78,9 @@ button:active,.tdrow:active,.chip:active{transform:scale(.97)}
 .tds.big{font-size:20px}.exam{text-align:center}.exrow{display:flex;justify-content:center;align-items:center;gap:14px;margin:8px 0}.exrow b{display:block;font-size:44px;color:var(--c2);text-shadow:0 0 18px var(--c2);line-height:1.1}.exrow span{color:var(--mut)}.exs{font-size:26px;color:var(--mut)}
 .pb{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c3));box-shadow:0 0 10px var(--c2)}.prow{margin:14px 0}.prow .h{display:flex;justify-content:space-between;margin-bottom:6px;font-size:17px}
 .pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}.pgrid div{background:rgba(0,0,0,.3);border-radius:14px;padding:10px 4px}.pgrid b{display:block;font-size:24px;color:var(--c2)}
+
+.mmn.k-f{background:#eef3e6;border:1px solid #9fae7a;color:#3d4a22;font-weight:700}
+.mmn.k-f::before{content:"قانون";display:block;font-size:10.5px;font-weight:700;color:#6e7c46;letter-spacing:.5px;margin-bottom:4px}
+.mmn.k-x{background:#fbf1e4;border:1px dashed #c79a5e;color:#6b4a1d}
+.mmn.k-x::before{content:"مثال محلول";display:block;font-size:10.5px;font-weight:700;color:#a8763a;letter-spacing:.5px;margin-bottom:4px}
+.mmn.k-f,.mmn.k-x{white-space:pre-wrap;line-height:1.9}
