@@ -230,7 +230,7 @@ function pmPlanList(){const L=[];let t=pm.end,ph=pm.ph,rd=pm.rd;
     t+=pmDur(ph,rd)}
   return L}
 async function pmSched(){if(!pm||pm.paused)return;const me=pm;const L=pmPlanList();
-  const r=await Promise.all(L.map(async x=>{try{const res=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,title:x[1],message:x[2],priority:5,tags:['alarm_clock'],delay:String(Math.floor(x[0]/1000)),click:location.href.split('#')[0]})});const j=await res.json();return j.id||null}catch(e){return null}}));
+  const r=await Promise.all(L.map(async x=>{try{const res=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,title:x[1],message:x[2],priority:5,tags:['alarm_clock'],delay:String(Math.floor(x[0]/1000))+'s',click:location.href.split('#')[0]})});const j=await res.json();return j.id||null}catch(e){return null}}));
   const ids=r.filter(Boolean);
   if(pm!==me||pm.paused){await Promise.all(ids.map(id=>fetch('https://ntfy.sh/'+topic+'/'+id,{method:'DELETE'}).catch(()=>0)));return}
   pm.ids=ids;pm.sched=ids.length;pmSave();pmUi()}
