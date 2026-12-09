@@ -487,7 +487,7 @@ function randErr(){const l=errs.filter(e=>e.sub===curSub);if(!l.length){$('randB
 
 // ---------- remote control (control.json in the repo)
 const SEED=(window.SEED_HIST||null);
-const APP_BUILD='3:42';
+const APP_BUILD='3:43';
 const BUILD='build '+APP_BUILD;
 try{const _bs=document.getElementById('buildLine');if(_bs&&!_bs.textContent)_bs.textContent=BUILD}catch(e){}
 let ctlDone=ld('ctlDone',[]);
