@@ -464,8 +464,9 @@ function randErr(){const l=errs.filter(e=>e.sub===curSub);if(!l.length){$('randB
 
 // ---------- remote control (control.json in the repo)
 const SEED=(window.SEED_HIST||null);
-const APP_BUILD='3:35';
+const APP_BUILD='3:40';
 const BUILD='build '+APP_BUILD;
+try{const _bs=document.getElementById('buildLine');if(_bs&&!_bs.textContent)_bs.textContent=BUILD}catch(e){}
 let ctlDone=ld('ctlDone',[]);
 const hid=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1000000007;return h};
 function edNow(){const e=nb.find(function(x){return x&&x.id===nbOpen});if(e)e.ed=1}
