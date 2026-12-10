@@ -244,6 +244,116 @@
    "title": "تاريخ · جديد",
    "dow": 2,
    "time": "16:00"
+  },
+  {
+   "id": "wk4-del-geo1",
+   "op": "deleteTask",
+   "match": "جغرافيا · متراكم (1 من 4)"
+  },
+  {
+   "id": "wk4-del-geo2",
+   "op": "deleteTask",
+   "match": "جغرافيا · متراكم (2 من 4)"
+  },
+  {
+   "id": "wk4-del-geo3",
+   "op": "deleteTask",
+   "match": "جغرافيا · متراكم (3 من 4)"
+  },
+  {
+   "id": "wk4-del-geo4",
+   "op": "deleteTask",
+   "match": "جغرافيا · متراكم (4 من 4)"
+  },
+  {
+   "id": "wk4-del-hist",
+   "op": "deleteTask",
+   "match": "تاريخ · متراكم"
+  },
+  {
+   "id": "wk4-del-stat",
+   "op": "deleteTask",
+   "match": "إحصاء · متراكم"
+  },
+  {
+   "id": "wk4-del-fr",
+   "op": "deleteTask",
+   "match": "فرنساوي · أول محاضرة"
+  },
+  {
+   "id": "wk4-del-rev",
+   "op": "deleteTask",
+   "match": "مراجعة المستر محمد صلاح"
+  },
+  {
+   "id": "wk4-d1-new",
+   "op": "addTask",
+   "title": "تاريخ · جديد",
+   "date": "2026-12-10",
+   "notime": 1
+  },
+  {
+   "id": "wk4-d1-bl",
+   "op": "addTask",
+   "title": "إحصاء · متراكم",
+   "date": "2026-12-10",
+   "notime": 1
+  },
+  {
+   "id": "wk4-d2-bl",
+   "op": "addTask",
+   "title": "جغرافيا · متراكم (1 من 4)",
+   "date": "2026-12-11",
+   "notime": 1
+  },
+  {
+   "id": "wk4-d3-bl",
+   "op": "addTask",
+   "title": "جغرافيا · متراكم (2 من 4)",
+   "date": "2026-12-12",
+   "notime": 1
+  },
+  {
+   "id": "wk4-d4-bl",
+   "op": "addTask",
+   "title": "جغرافيا · متراكم (3 من 4)",
+   "date": "2026-12-13",
+   "notime": 1
+  },
+  {
+   "id": "wk4-d5-bl",
+   "op": "addTask",
+   "title": "جغرافيا · متراكم (4 من 4)",
+   "date": "2026-12-14",
+   "notime": 1
+  },
+  {
+   "id": "wk4-d7-rev",
+   "op": "addTask",
+   "title": "مراجعة المستر محمد صلاح",
+   "date": "2026-12-16",
+   "notime": 1
+  },
+  {
+   "id": "wk4-d7-bl",
+   "op": "addTask",
+   "title": "تاريخ · متراكم",
+   "date": "2026-12-16",
+   "notime": 1
+  },
+  {
+   "id": "wk4-d8-new",
+   "op": "addTask",
+   "title": "عربي · جديد",
+   "date": "2026-12-17",
+   "notime": 1
+  },
+  {
+   "id": "wk4-d8-bl",
+   "op": "addTask",
+   "title": "فرنساوي · أول محاضرة",
+   "date": "2026-12-17",
+   "notime": 1
   }
  ]
 }
