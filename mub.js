@@ -17,6 +17,7 @@ function cur(){try{if(typeof nbOpen==='undefined'||!nbOpen)return null;return nb
 function build(){
   var e=cur();if(!e||e.seed!==SEED)return;
   var el=document.getElementById('nbList');if(!el||document.getElementById('mbb'))return;
+  el.innerHTML='';
   var d=document.createElement('div');d.className='mb';d.id='mbb';
   d.innerHTML='<div class="mbt">المبتدأ</div>'
    +'<div class="mbp">المبتدأ هو الكلمة اللي إحنا بنتكلم عنها، وبييجي في أول الجملة. وبيبقى مرفوع دايمًا.</div>'
