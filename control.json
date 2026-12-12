@@ -1,508 +1,210 @@
 {
  "ops": [
   {
-   "id": "del-shift-1",
+   "id": "wk7-del-1",
    "op": "deleteTask",
-   "match": "عربي · جديد"
+   "match": "جغرافيا — الحصة ١٢"
   },
   {
-   "id": "del-shift-2",
+   "id": "wk7-del-2",
    "op": "deleteTask",
-   "match": "تاريخ · جديد"
+   "match": "مراجعة 4X1"
   },
   {
-   "id": "del-shift-3",
+   "id": "wk7-del-3",
    "op": "deleteTask",
-   "match": "جغرافيا · متراكم"
+   "match": "إنجليزي — الوحدة الأولى"
   },
   {
-   "id": "del-shift-4",
+   "id": "wk7-del-4",
    "op": "deleteTask",
-   "match": "جغرافيا · جديد"
+   "match": "إحصاء — المحاضرة ١١"
   },
   {
-   "id": "del-shift-5",
+   "id": "wk7-del-5",
    "op": "deleteTask",
-   "match": "فرنساوي · أول محاضرة"
+   "match": "إحصاء — المحاضرة ١٢"
   },
   {
-   "id": "del-shift-6",
+   "id": "wk7-del-6",
    "op": "deleteTask",
-   "match": "إنجليزي · أول محاضرة"
+   "match": "تاريخ — الدرس الأول"
   },
   {
-   "id": "del-shift-7",
+   "id": "wk7-del-7",
    "op": "deleteTask",
-   "match": "إحصاء · جديد"
+   "match": "تاريخ — الدرس الثاني"
   },
   {
-   "id": "del-shift-8",
+   "id": "wk7-del-8",
    "op": "deleteTask",
-   "match": "مراجعة المستر محمد صلاح"
+   "match": "جغرافيا — حل واجب"
   },
   {
-   "id": "del-shift-9",
+   "id": "wk7-del-9",
    "op": "deleteTask",
-   "match": "فرنساوي · جديد"
+   "match": "إحصاء — حصة الجمعة"
   },
   {
-   "id": "del-shift-10",
+   "id": "wk7-del-10",
    "op": "deleteTask",
-   "match": "تاريخ · متراكم"
+   "match": "فرنساوي — أول محاضرة"
   },
   {
-   "id": "del-shift-11",
+   "id": "wk7-del-11",
    "op": "deleteTask",
-   "match": "عربي · متراكم"
+   "match": "اقرأ سورة قبل ما تذاكر"
   },
   {
-   "id": "del-shift-12",
-   "op": "deleteTask",
-   "match": "إنجليزي · جديد"
-  },
-  {
-   "id": "del-shift-13",
-   "op": "deleteTask",
-   "match": "إحصاء · متراكم"
-  },
-  {
-   "id": "del-shift-14",
-   "op": "deleteTask",
-   "match": "مراجعة سريعة لكل اللي خده"
-  },
-  {
-   "id": "setNote-week-2026-12-09b",
-   "op": "setNote",
-   "note": "• بعد كل محاضرة: 10 دقايق تكتب فيها اللي فهمته في 5 سطور + 5 أسئلة.\n• أي يوم يفوتك ينتقل لليوم اللي بعده.\n• مفيش مذاكرة بعد 1:00 ص."
-  },
-  {
-   "id": "wk2-20261209-1",
-   "op": "addTask",
-   "title": "جغرافيا · متراكم (1 من 4)",
-   "date": "2026-12-09",
-   "notime": 1
-  },
-  {
-   "id": "wk2-20261210-1",
-   "op": "addTask",
-   "title": "جغرافيا · متراكم (2 من 4)",
-   "date": "2026-12-10",
-   "notime": 1
-  },
-  {
-   "id": "wk2-20261210-2",
-   "op": "addTask",
-   "title": "فرنساوي · أول محاضرة",
-   "date": "2026-12-10",
-   "notime": 1
-  },
-  {
-   "id": "wk2-20261211-1",
-   "op": "addTask",
-   "title": "إحصاء · جديد",
-   "date": "2026-12-11",
-   "time": "17:00"
-  },
-  {
-   "id": "wk2-20261211-2",
-   "op": "addTask",
-   "title": "مراجعة المستر محمد صلاح",
-   "date": "2026-12-11",
-   "notime": 1
-  },
-  {
-   "id": "wk2-20261212-1",
-   "op": "addTask",
-   "title": "فرنساوي · جديد",
-   "date": "2026-12-12",
-   "time": "08:00"
-  },
-  {
-   "id": "wk2-20261212-2",
-   "op": "addTask",
-   "title": "جغرافيا · متراكم (3 من 4)",
-   "date": "2026-12-12",
-   "notime": 1
-  },
-  {
-   "id": "wk2-20261213-1",
-   "op": "addTask",
-   "title": "جغرافيا · جديد",
-   "date": "2026-12-13",
-   "time": "13:00"
-  },
-  {
-   "id": "wk2-20261213-2",
-   "op": "addTask",
-   "title": "تاريخ · متراكم",
-   "date": "2026-12-13",
-   "notime": 1
-  },
-  {
-   "id": "wk2-20261214-1",
-   "op": "addTask",
-   "title": "إنجليزي · جديد",
-   "date": "2026-12-14",
-   "time": "05:00"
-  },
-  {
-   "id": "wk2-20261214-2",
-   "op": "addTask",
-   "title": "جغرافيا · متراكم (4 من 4)",
-   "date": "2026-12-14",
-   "notime": 1
-  },
-  {
-   "id": "wk2-20261215-1",
-   "op": "addTask",
-   "title": "عربي · جديد",
-   "date": "2026-12-15",
-   "time": "13:00"
-  },
-  {
-   "id": "wk2-20261215-2",
-   "op": "addTask",
-   "title": "تاريخ · جديد",
-   "date": "2026-12-15",
-   "time": "16:00"
-  },
-  {
-   "id": "wk2-20261215-3",
-   "op": "addTask",
-   "title": "إحصاء · متراكم",
-   "date": "2026-12-15",
-   "notime": 1
-  },
-  {
-   "id": "wk3-del-1",
-   "op": "deleteTask",
-   "match": "إحصاء · جديد"
-  },
-  {
-   "id": "wk3-del-2",
-   "op": "deleteTask",
-   "match": "فرنساوي · جديد"
-  },
-  {
-   "id": "wk3-del-3",
-   "op": "deleteTask",
-   "match": "جغرافيا · جديد"
-  },
-  {
-   "id": "wk3-del-4",
-   "op": "deleteTask",
-   "match": "إنجليزي · جديد"
-  },
-  {
-   "id": "wk3-del-5",
-   "op": "deleteTask",
-   "match": "عربي · جديد"
-  },
-  {
-   "id": "wk3-del-6",
-   "op": "deleteTask",
-   "match": "تاريخ · جديد"
-  },
-  {
-   "id": "wk3-w-1",
-   "op": "addTask",
-   "title": "إحصاء · جديد",
-   "dow": 5,
-   "time": "17:00"
-  },
-  {
-   "id": "wk3-w-2",
-   "op": "addTask",
-   "title": "فرنساوي · جديد",
-   "dow": 6,
-   "time": "08:00"
-  },
-  {
-   "id": "wk3-w-3",
-   "op": "addTask",
-   "title": "جغرافيا · جديد",
-   "dow": 0,
-   "time": "13:00"
-  },
-  {
-   "id": "wk3-w-4",
-   "op": "addTask",
-   "title": "إنجليزي · جديد",
-   "dow": 1,
-   "time": "05:00"
-  },
-  {
-   "id": "wk3-w-5",
-   "op": "addTask",
-   "title": "عربي · جديد",
-   "dow": 2,
-   "time": "13:00"
-  },
-  {
-   "id": "wk3-w-6",
-   "op": "addTask",
-   "title": "تاريخ · جديد",
-   "dow": 2,
-   "time": "16:00"
-  },
-  {
-   "id": "wk4-del-geo1",
-   "op": "deleteTask",
-   "match": "جغرافيا · متراكم (1 من 4)"
-  },
-  {
-   "id": "wk4-del-geo2",
-   "op": "deleteTask",
-   "match": "جغرافيا · متراكم (2 من 4)"
-  },
-  {
-   "id": "wk4-del-geo3",
-   "op": "deleteTask",
-   "match": "جغرافيا · متراكم (3 من 4)"
-  },
-  {
-   "id": "wk4-del-geo4",
-   "op": "deleteTask",
-   "match": "جغرافيا · متراكم (4 من 4)"
-  },
-  {
-   "id": "wk4-del-hist",
+   "id": "wk7-del-12",
    "op": "deleteTask",
    "match": "تاريخ · متراكم"
   },
   {
-   "id": "wk4-del-stat",
-   "op": "deleteTask",
-   "match": "إحصاء · متراكم"
-  },
-  {
-   "id": "wk4-del-fr",
-   "op": "deleteTask",
-   "match": "فرنساوي · أول محاضرة"
-  },
-  {
-   "id": "wk4-del-rev",
-   "op": "deleteTask",
-   "match": "مراجعة المستر محمد صلاح"
-  },
-  {
-   "id": "wk4-d1-new",
-   "op": "addTask",
-   "title": "تاريخ · جديد",
-   "date": "2026-12-10",
-   "notime": 1
-  },
-  {
-   "id": "wk4-d1-bl",
-   "op": "addTask",
-   "title": "إحصاء · متراكم",
-   "date": "2026-12-10",
-   "notime": 1
-  },
-  {
-   "id": "wk4-d2-bl",
-   "op": "addTask",
-   "title": "جغرافيا · متراكم (1 من 4)",
-   "date": "2026-12-11",
-   "notime": 1
-  },
-  {
-   "id": "wk4-d3-bl",
-   "op": "addTask",
-   "title": "جغرافيا · متراكم (2 من 4)",
-   "date": "2026-12-12",
-   "notime": 1
-  },
-  {
-   "id": "wk4-d4-bl",
-   "op": "addTask",
-   "title": "جغرافيا · متراكم (3 من 4)",
-   "date": "2026-12-13",
-   "notime": 1
-  },
-  {
-   "id": "wk4-d5-bl",
-   "op": "addTask",
-   "title": "جغرافيا · متراكم (4 من 4)",
-   "date": "2026-12-14",
-   "notime": 1
-  },
-  {
-   "id": "wk4-d7-rev",
-   "op": "addTask",
-   "title": "مراجعة المستر محمد صلاح",
-   "date": "2026-12-16",
-   "notime": 1
-  },
-  {
-   "id": "wk4-d7-bl",
-   "op": "addTask",
-   "title": "تاريخ · متراكم",
-   "date": "2026-12-16",
-   "notime": 1
-  },
-  {
-   "id": "wk4-d8-new",
-   "op": "addTask",
-   "title": "عربي · جديد",
-   "date": "2026-12-17",
-   "notime": 1
-  },
-  {
-   "id": "wk4-d8-bl",
-   "op": "addTask",
-   "title": "فرنساوي · أول محاضرة",
-   "date": "2026-12-17",
-   "notime": 1
-  },
-  {
-   "id": "wk5-del-wdup",
-   "op": "deleteTask",
-   "match": "الدرس الجديد"
-  },
-  {
-   "id": "wk6-del-1",
-   "op": "deleteTask",
-   "match": "عربي · جديد"
-  },
-  {
-   "id": "wk6-del-2",
-   "op": "deleteTask",
-   "match": "تاريخ · جديد"
-  },
-  {
-   "id": "wk6-del-3",
+   "id": "wk7-del-13",
    "op": "deleteTask",
    "match": "جغرافيا · جديد"
   },
   {
-   "id": "wk6-del-4",
+   "id": "wk7-del-14",
    "op": "deleteTask",
-   "match": "جغرافيا · متراكم"
+   "match": "عربي · جديد"
   },
   {
-   "id": "wk6-del-5",
+   "id": "wk7-del-15",
+   "op": "deleteTask",
+   "match": "تاريخ · جديد"
+  },
+  {
+   "id": "wk7-del-16",
    "op": "deleteTask",
    "match": "إحصاء · جديد"
   },
   {
-   "id": "wk6-del-6",
-   "op": "deleteTask",
-   "match": "إحصاء · متراكم"
-  },
-  {
-   "id": "wk6-del-7",
+   "id": "wk7-del-17",
    "op": "deleteTask",
    "match": "إنجليزي · جديد"
   },
   {
-   "id": "wk6-del-8",
+   "id": "wk7-del-18",
    "op": "deleteTask",
    "match": "فرنساوي · جديد"
   },
   {
-   "id": "wk6-del-9",
+   "id": "wk7-del-19",
    "op": "deleteTask",
-   "match": "فرنساوي · أول محاضرة"
+   "match": "جغرافيا · متراكم"
   },
   {
-   "id": "wk6-del-10",
+   "id": "wk7-del-20",
+   "op": "deleteTask",
+   "match": "إحصاء · متراكم"
+  },
+  {
+   "id": "wk7-del-21",
    "op": "deleteTask",
    "match": "مراجعة المستر محمد صلاح"
   },
   {
-   "id": "wk6-20261213-1",
+   "id": "wk7-quran",
+   "op": "addTask",
+   "title": "اقرأ سورة قبل ما تذاكر",
+   "rep": "daily",
+   "time": "16:30"
+  },
+  {
+   "id": "wk7-20261213-1",
    "op": "addTask",
    "title": "جغرافيا — الحصة ١٢: النظام السياسي والانتخابي",
    "date": "2026-12-13",
    "time": "13:00"
   },
   {
-   "id": "wk6-20261213-2",
+   "id": "wk7-20261213-2",
    "op": "addTask",
    "title": "مراجعة 4X1 — النحو (الوحدة التالتة) — الجزء الأول",
    "date": "2026-12-13",
    "notime": 1
   },
   {
-   "id": "wk6-20261214-1",
+   "id": "wk7-20261214-1",
    "op": "addTask",
    "title": "إنجليزي — الوحدة الأولى من قائمة المستر",
    "date": "2026-12-14",
    "time": "05:00"
   },
   {
-   "id": "wk6-20261214-2",
+   "id": "wk7-20261214-2",
    "op": "addTask",
    "title": "إحصاء — المحاضرة ١١: مسلمات وقوانين الاحتمال",
    "date": "2026-12-14",
    "notime": 1
   },
   {
-   "id": "wk6-20261215-1",
+   "id": "wk7-20261215-1",
    "op": "addTask",
    "title": "عربي — مراجعة 4X1: الأدب — المدرسة الكلاسيكية",
    "date": "2026-12-15",
    "time": "13:00"
   },
   {
-   "id": "wk6-20261215-2",
+   "id": "wk7-20261215-2",
    "op": "addTask",
    "title": "إحصاء — المحاضرة ١٢: مسلمات وقوانين الاحتمال (٢)",
    "date": "2026-12-15",
    "notime": 1
   },
   {
-   "id": "wk6-20261216-1",
+   "id": "wk7-20261216-1",
    "op": "addTask",
    "title": "تاريخ — الدرس الأول: الظروف التي سبقت الحملة الفرنسية",
    "date": "2026-12-16",
    "notime": 1
   },
   {
-   "id": "wk6-20261216-2",
+   "id": "wk7-20261216-2",
    "op": "addTask",
    "title": "مراجعة 4X1 — البلاغة: التشبيه والاستعارة",
    "date": "2026-12-16",
    "notime": 1
   },
   {
-   "id": "wk6-20261217-1",
+   "id": "wk7-20261217-1",
    "op": "addTask",
    "title": "جغرافيا — حل واجب الأسبوع ١١ (النظام السياسي والانتخابي)",
    "date": "2026-12-17",
    "notime": 1
   },
   {
-   "id": "wk6-20261217-2",
+   "id": "wk7-20261217-2",
    "op": "addTask",
    "title": "مراجعة 4X1 — التعبير: تفصيلة الشرح وتفصيلة الحذف",
    "date": "2026-12-17",
    "notime": 1
   },
   {
-   "id": "wk6-20261218-1",
+   "id": "wk7-20261218-1",
    "op": "addTask",
    "title": "إحصاء — حصة الجمعة + أسئلة المحاضرة ١١ و١٢",
    "date": "2026-12-18",
    "time": "17:00"
   },
   {
-   "id": "wk6-20261218-2",
+   "id": "wk7-20261218-2",
    "op": "addTask",
    "title": "مراجعة 4X1 — إعادة النحو مع التطبيق التفاعلي",
    "date": "2026-12-18",
    "notime": 1
   },
   {
-   "id": "wk6-20261219-1",
+   "id": "wk7-20261219-1",
    "op": "addTask",
    "title": "فرنساوي — أول محاضرة (لسه مفيش مصدر)",
    "date": "2026-12-19",
    "time": "08:00"
   },
   {
-   "id": "wk6-20261219-2",
+   "id": "wk7-20261219-2",
    "op": "addTask",
    "title": "تاريخ — الدرس الثاني: وصول الحملة الفرنسية إلى مصر",
    "date": "2026-12-19",
