@@ -83,7 +83,7 @@ function mathify(t){
   function isMathTk(tk){
     var arCount=(tk.match(/[\u0621-\u064A]/g)||[]).length;
     if(arCount===0)return true;
-    if(/[=÷×√Σ²³٫−±\[\]\(\)]/.test(tk)&&arCount<=2)return true;
+    if(/[=≤≥<>≠≈÷×√Σ²³٫−±\[\]\(\)]/.test(tk)&&arCount<=2)return true;
     if(arCount===1&&/^[\u0621-\u064A][\u064B-\u0652]?[²³']?$/.test(tk))return true;
     return false;
   }
@@ -99,7 +99,7 @@ function mathify(t){
       break;
     }
     var raw=buf.join('');
-    if(/[\[\]\(\)√²³٫−±]/.test(raw)){
+    if(/[\[\]\(\)√²³٫−±=≤≥<>≠≈]/.test(raw)){
       out.push('<bdi dir="ltr" style="unicode-bidi:isolate">'+escM(raw)+'</bdi>');
     }else{
       out.push(escM(raw));
