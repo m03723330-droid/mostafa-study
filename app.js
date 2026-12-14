@@ -412,6 +412,8 @@ function chapterOf(e){if(!e)return '';if(e.ch)return e.ch;const n=lesNum(e.lesso
 function toggleCh(k){if(!k)return;const m=ld('chClosed',[]);const i=m.indexOf(k);if(i>=0)m.splice(i,1);else m.push(k);store('chClosed',m);renderNb()}
 function lcardHTML(e,inside){return `<div class="lcard${inside?' inside':''}" onclick="nbOpen=${e.id};renderNb()"><span class="lnum">${e.__i+1}</span><span class="lname">${esc(e.lesson)}</span>${e.sum||e.imp?'':'<em class="lch">افتح وابدأ</em>'}<span class="lar">‹</span></div>`}
 function nbNodeTxt(t){
+  var s0=String(t==null?'':t);
+  if(s0.indexOf('\n')>=0){var ls=s0.split('\n');return '<b class="wl1">'+esc(ls[0])+'</b>'+ls.slice(1).map(function(x){return '<div class="wl2">'+esc(x)+'</div>'}).join('')}
   if(curSub!=='إنجليزي')return esc(t);
   const parts=String(t||'').split('•').map(function(x){return x.trim()}).filter(function(x){return x.length});
   if(parts.length<2)return esc(t);
