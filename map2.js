@@ -100,7 +100,8 @@ function mathify(t){
     }
     var raw=buf.join('');
     if(/[\[\]\(\)√²³٫−±=≤≥<>≠≈]/.test(raw)){
-      out.push(raw.split(/(\s+)/).map(function(x){return /^\s+$/.test(x)?x:('<bdi dir="ltr" style="unicode-bidi:isolate">'+escM(x)+'</bdi>')}).join(''));
+      var m2=escM(raw).replace(/[\[\]\(\)\u2264\u2265<>\u2260\u2248]/g,function(c){return '\u200e'+c+'\u200e'});
+      out.push('<bdi dir="ltr" style="unicode-bidi:isolate">'+m2+'</bdi>');
     }else{
       out.push(escM(raw));
     }
