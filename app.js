@@ -489,7 +489,7 @@ function randErr(){const l=errs.filter(e=>e.sub===curSub);if(!l.length){$('randB
 
 // ---------- remote control (control.json in the repo)
 const SEED=(window.SEED_HIST||null);
-const APP_BUILD='3:43';
+const APP_BUILD='4:05';
 const BUILD='build '+APP_BUILD;
 try{const _bs=document.getElementById('buildLine');if(_bs&&!_bs.textContent)_bs.textContent=BUILD}catch(e){}
 let ctlDone=ld('ctlDone',[]);
@@ -559,7 +559,7 @@ async function applyControl(manual){
       else if(o.op==='deleteSubject'&&o.sub){subjects=subjects.filter(x=>x!==o.sub);errs=errs.filter(e=>e.sub!==o.sub)}
       ctlDone.push(o.id)}catch(e){console.error("op failed",o&&o.id,e);window.CTL_ERR=(window.CTL_ERR||0)+1}});
     blMig();store('ctlDone',ctlDone);store('tasks',tasks);store('errs',errs);store('subjects',subjects);store('nb',nb);
-    renderTasks();renderErr();renderStats();syncPush();
+    renderTasks();renderNoteSlots();renderErr();renderStats();syncPush();
     try{renderNb();fillSubs();renderErr()}catch(e2){console.error('render after control',e2)}
     window.CTL_STATUS='تم تطبيق '+ops.length+' تحديث · '+BUILD;const bs=document.getElementById('buildLine');if(bs)bs.textContent=window.CTL_STATUS;
     toast('اتحدّث من المساعد: +'+nT+' مهمة، -'+dT+' مهمة'+(nE||dE?'، أخطاء +'+nE+' -'+dE:''));
@@ -604,7 +604,7 @@ function renderToday(){const el=$('todayPage');if(!el)return;const o=TD(),tk=vie
   const habits=[['q','📚 ورد'],['s','😴 نمت بدري'],['e',' رياضة']].map(([k,l])=>`<div class="chip${o.x[k]?' on':''}" onclick="tdTog('x','${k}')">${l}</div>`).join('');
   const meals=[['b','فطار'],['l','غدا'],['d','عشا']].map(([k,l])=>`<div class="chip${o.m[k]?' on':''}" onclick="tdTog('m','${k}')">${l}</div>`).join('');
   const dl=exam?Math.ceil((new Date(exam+'T00:00:00')-new Date())/864e5):null;
-  el.innerHTML=`<div class="hi"><div style="flex:1"><div class="greet">${greetWord()}</div><div class="dt">${vOff===1?'بكره · ':''}${DN[n.getDay()]} ${n.getDate()}/${n.getMonth()+1}${vOff>0?' <span class="vback" onclick="tdBackToday()">‹ رجوع للنهارده</span>':''}</div><div class="dots" style="margin-top:9px">${dots}</div></div></div>
+  el.innerHTML=`${noteCard()}<div class="hi"><div style="flex:1"><div class="greet">${greetWord()}</div><div class="dt">${vOff===1?'بكره · ':''}${DN[n.getDay()]} ${n.getDate()}/${n.getMonth()+1}${vOff>0?' <span class="vback" onclick="tdBackToday()">‹ رجوع للنهارده</span>':''}</div><div class="dots" style="margin-top:9px">${dots}</div></div></div>
   ${L.length?`<div class="sect">${vOff>0?'دروس '+(vOff===1?'بكره':DN[n.getDay()]):'دروس النهاردة'}</div><div class="list">${L.map(rowT).join('')}</div>`:`<div class="now calm"><div class="nowlbl">يوم فاضي</div><div class="nowt">مفيش دروس النهارده</div><div class="nowtm">استريح، أو ضيف مهامك من الجدول.</div></div>`}
   ${L.length&&!left.length?'<div class="alldone">خلصت كل دروس النهارده 👌</div>':''}
   ${vOff>0?'':pray}
@@ -620,6 +620,7 @@ function renderProg(){const el=$('progPage');if(!el)return;
 let pick=ld('pick',{});
 let note=ld('note','');
 function noteCard(){return note?`<div class="card" style="border-color:var(--c3)"><div class="mut">📌 قواعد المذاكرة</div><div style="white-space:pre-wrap;margin-top:6px;line-height:1.7">${esc(note)}</div></div>`:''}
+function renderNoteSlots(){try{const t=document.getElementById('t-sch');if(t){let d=document.getElementById('noteSlot');if(!d){d=document.createElement('div');d.id='noteSlot';t.insertBefore(d,t.firstChild)}d.innerHTML=noteCard()}}catch(e){}}
 function doneY(id,k){const x=tasks.find(a=>a.id==id);if(!x)return;x.done[k]=!x.done[k];saveT()}
 function pickBanner(){const p=pick[todayK()];return p?`<div class="card" style="border-color:var(--c3);text-align:center"><div class="mut">⭐ أهم حاجة النهارده</div><b style="font-size:20px">${esc(p)}</b></div>`:''}
 function setPick(t){const tm=dkey(new Date(Date.now()+864e5));if(pick[tm]===t)delete pick[tm];else pick[tm]=t;store('pick',pick);renderToday()}
@@ -653,7 +654,7 @@ function blSuggest(){const tk=todayK(),L=tasks.filter(x=>dueOn(x,tk)&&!x.tch&&x.
   if(!c)return `<div class="card"><div class="mut">📦 المتراكم: ${s.L.length?'مفيش اقتراح دلوقتي':'خلّصت المتراكم كله 🎉'}</div></div>`;
   return `<div class="card" style="border-color:var(--c2)"><div class="mut">📦 من المتراكم${ns?' · خد مع '+esc(ns)+' الجديدة':''}</div><b style="font-size:18px">${esc(c.sub)}: ${esc(c.title)}</b><div class="mut">باقي في المتراكم ${s.L.length} (حوالي ${Math.round(s.h*10)/10} ساعة)</div><div class="row" style="margin-top:8px"><button onclick="blTog(${c.id})">✔ خلصتها</button><button class="ghost" onclick="blSk(${c.id})">غيّرها</button></div></div>`}
 // ---------- init
-$('topicTxt').textContent=topic;ntfyUi();renderStats();fillSubs();notifState();renderBl();blMig();draw25();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer().then(syncPush);tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);setInterval(syncPush,3600e3);
+$('topicTxt').textContent=topic;ntfyUi();renderStats();fillSubs();notifState();renderBl();blMig();draw25();renderNoteSlots();renderTasks();renderErr();renderSums();renderPrayer();loadPrayer().then(syncPush);tick();setInterval(()=>{tick()},1000);setInterval(renderPrayer,60000);setInterval(syncPush,3600e3);
 seedLesson();applyControl();setInterval(applyControl,300e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)applyControl()});
 if('speechSynthesis' in window)speechSynthesis.getVoices();muteUi();nudUi();{const hr=new Date().getHours();if(!ld('mute',0)&&hr>=5&&hr<12&&ld('spokeDay','')!==todayK()){let g=0;const go=()=>{if(g++)return;store('spokeDay',todayK());setTimeout(sayDay,700)};['pointerdown','keydown'].forEach(e=>document.addEventListener(e,go,{once:true}))}}
 if('serviceWorker' in navigator){
