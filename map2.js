@@ -100,7 +100,7 @@ function mathify(t){
     }
     var raw=buf.join('');
     if(/[\[\]\(\)√²³٫−±=≤≥<>≠≈]/.test(raw)){
-      out.push('<bdi dir="ltr" style="unicode-bidi:isolate">'+escM(raw)+'</bdi>');
+      out.push(raw.split(/(\s+)/).map(function(x){return /^\s+$/.test(x)?x:('<bdi dir="ltr" style="unicode-bidi:isolate">'+escM(x)+'</bdi>')}).join(''));
     }else{
       out.push(escM(raw));
     }
