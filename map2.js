@@ -74,6 +74,41 @@ function tree(e){
   return{blocks:blocks,pre:pre,used:used,total:nodes.length,title:(root.txt||'')};
 }
 
+
+function escM(s){return esc(s)}
+var MATHMARK=/[\[\]\(\)√Σ²³٫−±÷×=]|[\u0660-\u0669]/;
+function mathify(t){
+  var s=String(t==null?'':t);
+  if(!s)return '';
+  function isMathTk(tk){
+    var arCount=(tk.match(/[\u0621-\u064A]/g)||[]).length;
+    if(arCount===0)return true;
+    if(/[=÷×√Σ²³٫−±\[\]\(\)]/.test(tk)&&arCount<=2)return true;
+    if(arCount===1&&/^[\u0621-\u064A][\u064B-\u0652]?[²³']?$/.test(tk))return true;
+    return false;
+  }
+  var toks=s.split(/(\s+)/);
+  var flags=toks.map(function(tk){return /^\s+$/.test(tk)?null:isMathTk(tk)});
+  var out=[],i=0;
+  while(i<toks.length){
+    if(flags[i]!==true){out.push(escM(toks[i]));i++;continue}
+    var j=i,buf=[];
+    while(j<toks.length){
+      if(flags[j]===true){buf.push(toks[j]);j++;continue}
+      if(flags[j]===null&&j+1<toks.length&&flags[j+1]===true){buf.push(toks[j]);j++;continue}
+      break;
+    }
+    var raw=buf.join('');
+    if(/[\[\]\(\)√²³٫−±]/.test(raw)){
+      out.push('<bdi dir="ltr" style="unicode-bidi:isolate">'+escM(raw)+'</bdi>');
+    }else{
+      out.push(escM(raw));
+    }
+    i=j;
+  }
+  return out.join('');
+}
+
 function parts(txt){
   var t=String(txt||'').replace(/\s+/g,' ').trim();
   if(!t)return[];
@@ -113,11 +148,11 @@ function blockHTML(b,idx,en){
         +(L[2]?'<span class="wl2 why" dir="auto">'+esc(L[2])+'</span>':'')+'</div>';
     }
     return parts(n.txt).map(function(pc2){
-      return '<div class="mm3-lbl '+(n.k||'d')+'"><span dir="auto">'+esc(pc2)+'</span>'+(en?spk(pc2):'')+'</div>';
+      return '<div class="mm3-lbl '+(n.k||'d')+'"><span dir="auto">'+mathify(pc2)+'</span>'+(en?spk(pc2):'')+'</div>';
     }).join('');
   }).join('');
   return '<div class="mm3-div" style="--pc:'+pc+'">'
-    + '<div class="mm3-circle">'+badge+'<span dir="auto">'+esc(b.head)+'</span></div>'
+    + '<div class="mm3-circle">'+badge+'<span dir="auto">'+mathify(b.head)+'</span></div>'
     + (labels?'<div class="mm3-labels">'+labels+'</div>':'')
     + '</div>';
 }
