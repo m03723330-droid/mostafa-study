@@ -26,7 +26,12 @@ var CSS=[
 '.mm3-nest .mm3-lbl{font-size:14px;padding:9px 11px}',
 '.mm3-lbl .pl-spk{margin:0 4px;width:22px;height:22px;vertical-align:-5px;flex:none}',
 '.mm3-intro{margin:10px auto 0;max-width:94%;text-align:center;font-size:14px;line-height:1.85;color:var(--mut)}',
-'.mm3-imp{margin-top:16px}'
+'.mm3-imp{margin-top:16px}',
+'.mm3-lbl.w{background:#fffdf8;border-right-width:5px;text-align:right;padding:12px 14px}',
+'.mm3-lbl.w .wl1{display:block;font-size:16px;font-weight:800;color:#3f3a30;margin-bottom:5px}',
+'.mm3-lbl.w .wl2{display:block;font-size:13.5px;line-height:1.85;color:#4a4238}',
+'.mm3-lbl.w .wl2.why{color:#6b5a3e;background:#fbf6e9;border-radius:10px;padding:6px 9px;margin-top:6px}',
+'.mm3-lbl.q{background:#eef3fa;border-color:#8fa9c8;font-weight:700;color:#2f4460}'
 ].join('\n');
 
 function css(){if(document.getElementById('mm3css'))return;var s=document.createElement('style');s.id='mm3css';s.textContent=CSS;document.head.appendChild(s)}
@@ -101,6 +106,12 @@ function blockHTML(b,idx,en){
   var pc='var(--p'+((idx%6)+1)+')';
   var badge=b.num?'<b>'+esc(b.num)+'</b>':'';
   var labels=b.items.map(function(n){
+    if(n.k==='w'){
+      var L=String(n.txt||'').split('\n');
+      return '<div class="mm3-lbl w"><b class="wl1" dir="auto">'+esc(L[0]||'')+'</b>'
+        +(L[1]?'<span class="wl2" dir="auto">'+esc(L[1])+'</span>':'')
+        +(L[2]?'<span class="wl2 why" dir="auto">'+esc(L[2])+'</span>':'')+'</div>';
+    }
     return parts(n.txt).map(function(pc2){
       return '<div class="mm3-lbl '+(n.k||'d')+'"><span dir="auto">'+esc(pc2)+'</span>'+(en?spk(pc2):'')+'</div>';
     }).join('');
