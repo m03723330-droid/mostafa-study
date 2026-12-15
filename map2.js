@@ -25,7 +25,7 @@ var CSS=[
 '.mm3-nest .mm3-circle{min-height:60px;font-size:13.5px}',
 '.mm3-nest .mm3-lbl{font-size:14px;padding:9px 11px}',
 '.mm3-lbl .pl-spk{margin:0 4px;width:22px;height:22px;vertical-align:-5px;flex:none}',
-'.mm3-intro{margin:10px auto 0;max-width:94%;text-align:center;font-size:14px;line-height:1.85;color:var(--mut)}',
+'.mm3-intro{margin:18px auto 0;max-width:88%;text-align:center;font-size:14px;line-height:1.85;color:var(--mut)}',
 '.mm3-imp{margin-top:16px}',
 '.mm3-lbl.w{background:#fffdf8;border-right-width:5px;text-align:right;padding:12px 14px}',
 '.mm3-lbl.w .wl1{display:block;font-size:16px;font-weight:800;color:#3f3a30;margin-bottom:5px}',
@@ -202,7 +202,7 @@ function draw(){
   if(!W||!H)return;
   sv.setAttribute('viewBox','0 0 '+W+' '+H);
   var cr=cl.getBoundingClientRect();
-  var cx=cr.left-R.left+cr.width/2, cy=cr.top-R.top+cr.height-2;
+  var cx=cr.left-R.left+cr.width-6, cy=cr.top-R.top+cr.height/2;
   var out='<defs><marker id="mm3ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5c6b45"/></marker></defs>';
   var heads=cv.querySelectorAll('.mm3-circle');
   var rail=W-8, pts=[];
@@ -211,7 +211,7 @@ function draw(){
     pts.push({x:b.left-R.left+b.width, y:b.top-R.top+b.height/2});
   });
   if(pts.length){
-    out+='<path d="M'+cx+' '+cy+' C '+cx+' '+(cy+30)+' '+rail+' '+(cy+40)+' '+rail+' '+(cy+90)+' L '+rail+' '+(pts[pts.length-1].y)+'" fill="none" stroke="#5c6b45" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>';
+    out+='<path d="M'+cx+' '+cy+' C '+(cx+46)+' '+cy+' '+rail+' '+(cy+26)+' '+rail+' '+(cy+70)+' L '+rail+' '+(pts[pts.length-1].y)+'" fill="none" stroke="#5c6b45" stroke-width="1.4" stroke-linecap="round" opacity=".5"/>';
     pts.forEach(function(p){
       out+='<path d="M'+rail+' '+p.y+' L '+(p.x+3)+' '+p.y+'" fill="none" stroke="#5c6b45" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>';
       out+='<circle cx="'+(p.x+3)+'" cy="'+p.y+'" r="2.6" fill="#5c6b45" opacity=".6"/>';
