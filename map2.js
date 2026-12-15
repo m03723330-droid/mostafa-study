@@ -5,7 +5,7 @@ var CSS=[
 '.mm3-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}',
 '.mm3-cloud{position:relative;z-index:2;margin:2px auto 0;width:78%;max-width:300px;background:#fffdf8;border:2.5px solid var(--c2);border-radius:48% 52% 46% 54%/54% 46% 54% 46%;padding:26px 20px;text-align:center;box-shadow:0 2px 8px rgba(80,70,50,.10)}',
 '.mm3-cloud .k{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:7px}',
-'.mm3-cloud .t{display:block;font-size:19px;font-weight:800;color:var(--c2);line-height:1.6}',
+'.mm3-cloud .t{display:block;font-size:19px;font-weight:800;color:var(--c2);line-height:1.6;white-space:pre-line}',
 '.mm3-cols{position:relative;z-index:2;display:grid;grid-template-columns:1fr;gap:0;margin-top:56px}',
 '.mm3-col{display:flex;flex-direction:column;gap:64px}',
 '.mm3-col.right{align-items:flex-end}',
