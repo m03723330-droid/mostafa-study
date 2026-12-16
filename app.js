@@ -293,8 +293,8 @@ function renderErr(){
   }
   fillSubs();renderNb();}
 function fillSubs(){const d=document.getElementById('subs');if(!d)return;const all=[...new Set([...(subjects||[]),...SUG])];d.innerHTML=all.map(s=>'<option value="'+esc(s)+'">').join('')}
-function mmImport(mp,lesson){const ids={},nodes=[];
-  (mp.nodes||[]).forEach((n,i)=>{const id='i'+i+'_'+Math.random().toString(36).slice(2,5);
+function mmImport(mp,lesson){const ids={},nodes=[],used={};
+  (mp.nodes||[]).forEach((n,i)=>{const tx0=String((n&&n.txt)||'');const base='s'+hid(tx0);let id=base,dup=0;while(used[id]){dup++;id=base+'_'+dup}used[id]=1;
     const key=(n&&n.id!=null)?String(n.id):String(i);ids[key]=id;if(/^\d+$/.test(key))ids[key]=id;
     const k=(n&&n.k)||(i===0?'t':'d');
     nodes.push({id:id,txt:String((n&&n.txt)||''),root:k==='t'?1:0,x:null,y:null,auto:1,k:k})});
@@ -495,6 +495,52 @@ try{const _bs=document.getElementById('buildLine');if(_bs&&!_bs.textContent)_bs.
 let ctlDone=ld('ctlDone',[]);
 const hid=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1000000007;return h};
 function edNow(){const e=nb.find(function(x){return x&&x.id===nbOpen});if(e)e.ed=1}
+
+function mmNorm(t){return String(t||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0600-\u06FF0-9A-Za-z]+/g,' ').trim().toLowerCase()}
+function mmScore(a,b){a=mmNorm(a);b=mmNorm(b);if(!a||!b)return 0;if(a===b)return 1;
+  const A=a.split(' ').filter(Boolean),B=b.split(' ').filter(Boolean);if(!A.length||!B.length)return 0;
+  const bs={};B.forEach(function(w){bs[w]=1});let hit=0;A.forEach(function(w){if(bs[w])hit++});
+  return hit/Math.max(A.length,B.length)}
+function migrateNotes(lid,oldNodes,newNodes){
+  try{
+    const oldTxt={};(oldNodes||[]).forEach(function(n){if(n&&n.id!=null)oldTxt[String(n.id)]=String(n.txt||'')});
+    const byId={};(newNodes||[]).forEach(function(n){byId[String(n.id)]=n});
+    const rootN=(newNodes||[]).filter(function(n){return n&&n.root})[0]||(newNodes||[])[0];
+    const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&(k.indexOf('mmtxt:'+lid+':')===0||k.indexOf('mmbox:'+lid+':')===0))keys.push(k)}
+    let moved=0,orph=0;
+    keys.forEach(function(k){
+      const isBox=k.indexOf('mmbox:')===0;
+      const head=(isBox?'mmbox:':'mmtxt:')+lid+':';
+      const rest=k.slice(head.length);const nid=rest.split('#')[0];
+      if(byId[nid])return;
+      const val=localStorage.getItem(k);if(val==null){localStorage.removeItem(k);return}
+      const otxt=oldTxt[nid]||'';
+      let best=null,bs=0;
+      (newNodes||[]).forEach(function(n){const sc=mmScore(otxt,n.txt);if(sc>bs){bs=sc;best=n}});
+      if(best&&bs>=0.55){
+        const suffix=(!isBox&&rest.indexOf('#')>-1)?('#'+rest.split('#')[1]):'';
+        const nk=head+best.id+suffix;
+        if(localStorage.getItem(nk)==null){localStorage.setItem(nk,val);moved++}
+        else if(isBox){try{const a=JSON.parse(localStorage.getItem(nk)||'[]');const b=JSON.parse(val||'[]');localStorage.setItem(nk,JSON.stringify(a.concat(b)));moved++}catch(e){}}
+        localStorage.removeItem(k);
+      }else{
+        if(!rootN){return}
+        const rk=head+rootN.id+((!isBox)?'#0':'');
+        if(isBox){
+          let arr=[];try{arr=JSON.parse(localStorage.getItem(rk)||'[]')}catch(e){arr=[]}
+          try{const add=JSON.parse(val||'[]');(Array.isArray(add)?add:[]).forEach(function(o){arr.push({t:'[من النسخة القديمة] '+String((o&&o.t)||o||'')})})}catch(e){arr.push({t:'[من النسخة القديمة] '+String(val)})}
+          localStorage.setItem(rk,JSON.stringify(arr));
+        }else{
+          const prev=localStorage.getItem(rk);
+          localStorage.setItem(rk,(prev?prev+'\n':'')+'[من النسخة القديمة] '+String(val));
+        }
+        localStorage.removeItem(k);orph++;
+      }
+    });
+    return {moved:moved,orph:orph};
+  }catch(e){return {err:String(e)}}
+}
+
 function seedLesson(){
   try{
     const raw=window.SEED_HIST;
@@ -516,7 +562,9 @@ function seedLesson(){
         if(S.sv&&ex.sv!==S.sv&&!ex.ed){
           const sb2=(typeof canon==='function')?canon(S.sub):S.sub;
           ex.sub=sb2;ex.lesson=S.lesson;ex.sum=S.sum||'';ex.imp=S.imp||'';ex.ch=S.ch||'';
+          const _oldN=(ex.map&&ex.map.nodes)||[];
           if(S.map)ex.map=mmImport(S.map,S.lesson);if(S.mm)ex.mm=S.mm;ex.sv=S.sv;
+          try{migrateNotes(ex.id,_oldN,ex.map&&ex.map.nodes)}catch(e4){}
           if(subjects.indexOf(sb2)<0){subjects.push(sb2);store('subjects',subjects)}
           changed=true;
         }
