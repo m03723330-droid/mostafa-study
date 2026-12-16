@@ -410,7 +410,17 @@ function chapterOf(e){if(!e)return '';if(e.ch)return e.ch;const n=lesNum(e.lesso
   for(let i=0;i<CHDEF.length;i++){const d=CHDEF[i];const ds=(typeof canon==='function')?canon(d.sub):d.sub;if(ds!==sb)continue;const to=(d.to&&d.to>0)?d.to:9999;if(n>=d.from&&n<=to)return d.ch}
   return ''}
 function toggleCh(k){if(!k)return;const m=ld('chClosed',[]);const i=m.indexOf(k);if(i>=0)m.splice(i,1);else m.push(k);store('chClosed',m);renderNb()}
-function lcardHTML(e,inside){return `<div class="lcard${inside?' inside':''}" onclick="nbOpen=${e.id};renderNb()"><span class="lnum">${e.__i+1}</span><span class="lname">${esc(e.lesson)}</span>${e.sum||e.imp?'':'<em class="lch">افتح وابدأ</em>'}<span class="lar">‹</span></div>`}
+function lcardHTML(e,inside,num){return `<div class="lcard${inside?' inside':''}" onclick="nbOpen=${e.id};renderNb()"><span class="lnum">${num||e.__i+1}</span><span class="lname">${esc(e.lesson)}</span>${e.sum||e.imp?'':'<em class="lch">افتح وابدأ</em>'}<span class="lar">‹</span></div>`}
+function partNo(e){const m=String((e&&e.lesson)||'').match(/[—–-]\s*(?:الجزء|جزء)\s*([\d٠-٩]+)/);if(!m)return 0;return parseInt(m[1].replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),10)||0}
+function grpOf(e){const s=String((e&&e.lesson)||'');if(!partNo(e))return '';let b=s.replace(/\s*[—–-]\s*(?:الجزء|جزء)\s*[\d٠-٩]+.*$/,'').trim();b=b.replace(/^(.*:\s*الدولة)\s+وتعريفها وخصائصها$/,'$1');return b}
+function grpName(k){const m=k.match(/^[^:]*(?:\([^)]*\))?:\s*(.+)$/);return m?m[1]:k}
+function toggleGrp(k){if(!k)return;const m=ld('grpOpen',[]);const i=m.indexOf(k);if(i>=0)m.splice(i,1);else m.push(k);store('grpOpen',m);renderNb()}
+function lcardsHTML(arr,inside){const g={};arr.forEach(e=>{const k=grpOf(e);if(k){(g[k]=g[k]||[]).push(e)}});const open=ld('grpOpen',[]);const done={};let out='';
+  arr.forEach(e=>{const k=grpOf(e);if(!k||g[k].length<2){out+=lcardHTML(e,inside);return}
+    if(done[k])return;done[k]=1;const ps=g[k].slice().sort((a,b)=>partNo(a)-partNo(b));const key=curSub+'|'+k;const isOpen=open.indexOf(key)>-1;const n=ps.length;
+    out+=`<div class="chrow" data-k="${esc(key)}" onclick="toggleGrp(this.dataset.k)"><span class="cico"></span><span class="cname">${esc(grpName(k))}</span><span class="ccnt">${n===2?'جزئين':n+' أجزاء'}</span><span class="car">${isOpen?'⌄':'‹'}</span></div>`;
+    if(isOpen)out+=ps.map(p=>lcardHTML(p,true,partNo(p))).join('')});
+  return out}
 function nbNodeTxt(t){
   var s0=String(t==null?'':t);
   if(s0.indexOf('\n')>=0){var ls=s0.split('\n');return '<b class="wl1">'+esc(ls[0])+'</b>'+ls.slice(1).map(function(x){return '<div class="wl2">'+esc(x)+'</div>'}).join('')}
@@ -458,12 +468,12 @@ function renderNb(){const el=$('nbList');if(!el)return;
   l.forEach(e=>{const c=chapterOf(e);if(!c)return;if(chapters.indexOf(c)<0){chapters.push(c);byCh[c]=[]}byCh[c].push(e)});
   const closed=ld('chClosed',[]);
   let listHTML='';
-  l.filter(e=>!chapterOf(e)).forEach(e=>{listHTML+=lcardHTML(e,false)});
+  listHTML+=lcardsHTML(l.filter(e=>!chapterOf(e)),false);
   if(chapters.length){
     chapters.forEach(c=>{const k=curSub+'|'+c;const shut=closed.indexOf(k)>-1;
       listHTML+=`<div class="chrow" data-k="${esc(k)}" onclick="toggleCh(this.dataset.k)"><span class="cico"></span><span class="cname">${esc(c)}</span><span class="ccnt">${byCh[c].length===1?'درس واحد':byCh[c].length===2?'درسين':byCh[c].length+' دروس'}</span><span class="car">${shut?'‹':'⌄'}</span></div>`;
-      if(!shut)listHTML+=byCh[c].map(e=>lcardHTML(e,true)).join('')});
-  } else listHTML=l.map(e=>lcardHTML(e,false)).join('');
+      if(!shut)listHTML+=lcardsHTML(byCh[c],true)});
+  } else listHTML=lcardsHTML(l,false);
   el.innerHTML=(l.length||plan.length)?listHTML
     +plan.map(p=>`<div class="lcard plan" data-les="${esc(p)}" onclick="nbOpenPlanned(this.dataset.les)"><span class="lnum">•</span><span class="lname">${esc(p)}</span><em class="lch">من الخطة</em><span class="lar">‹</span></div>`).join('')
     :'<div class="card"><div class="mut">لسه مفيش دروس في المادة دي. ضيف أول درس من تحت.</div></div>'}
