@@ -600,7 +600,8 @@ async function applyControl(manual){
     ops.forEach(o=>{try{
       const m=x=>o.match==='*'||(o.match&&String(x).includes(o.match));
       if(o.op==='addTask'&&o.title){tasks.push({id:hid(o.id)+0.5,title:o.title,time:/^\d{1,2}:\d{2}$/.test(o.time||'')?o.time.padStart(5,'0'):'17:00',rep:o.dow!=null?'weekly':o.rep==='daily'?'daily':'once',dow:o.dow,date:o.dow!=null?nextDate(o.dow):(o.date||todayK()),done:{},nt:o.notime?1:0,dur:o.dur,ctl:o.id});nT++}
-      else if(o.op==='deleteTask'){const b=tasks.length;tasks=tasks.filter(x=>(x.tch&&!o.tch)||!m(x.title));dT+=b-tasks.length}
+      else if(o.op==='deleteTask'){const b=tasks.length;tasks=tasks.filter(x=>x.daily||(x.tch&&!o.tch)||!m(x.title));dT+=b-tasks.length}
+      else if(o.op==='doneTask'){const dk=o.date||todayK();let c=0;tasks.forEach(x=>{if(!x.daily&&m(x.title)){x.done[dk]=1;c++}});nT+=c}
       else if(o.op==='addMistake'&&o.sub&&o.q){if(!subjects.includes(o.sub))subjects.push(o.sub);errs.push({sub:o.sub,q:o.q,a:o.a||'',at:Date.now()+nE});nE++}
       else if(o.op==='deleteMistake'){const b=errs.length;errs=errs.filter(e=>!((!o.sub||e.sub===o.sub)&&(o.match==='*'||m(e.q)||m(e.a))));dE+=b-errs.length}
       else if(o.op==='addTeacher'&&o.dow!=null&&o.teacher){const tm=/^\d{1,2}:\d{2}$/.test(o.time||'')?o.time.padStart(5,'0'):'';tasks.push({id:hid(o.id)+0.5,title:(o.subject||'درس')+' · '+o.teacher,time:tm||'09:00',rep:'weekly',dow:o.dow,date:nextDate(o.dow),done:{},nt:tm?0:1,tch:1,ctl:o.id});nT++}
