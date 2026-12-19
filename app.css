@@ -79,8 +79,8 @@ button:active,.tdrow:active,.chip:active{transform:scale(.97)}
 
 .mmn.k-f{background:#eef3e6;border:1px solid #9fae7a;color:#3d4a22;font-weight:700}
 .mmn.k-f::before{content:"قانون";display:block;font-size:10.5px;font-weight:700;color:#6e7c46;letter-spacing:.5px;margin-bottom:4px}
-.mmn.k-x{background:#fbf1e4;border:1px dashed #c79a5e;color:#6b4a1d}
-.mmn.k-x::before{content:"مثال محلول";display:block;font-size:10.5px;font-weight:700;color:#a8763a;letter-spacing:.5px;margin-bottom:4px}
+.mmn.k-x{background:none;border:0;box-shadow:none;color:#3a3a3a;font-weight:400}
+.mmn.k-x::before{content:none}
 .mmn.k-f,.mmn.k-x{white-space:pre-wrap;line-height:1.9}
 
 /* radial mind map */
