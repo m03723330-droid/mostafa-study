@@ -1,11 +1,11 @@
 (function(){
 var A=[
-  {t:"المكمل ودي مورجان والفرق", story:"st13story.mp3", expl:"st13expl.mp3"},
-  {t:"من الجدول التكراري ذو المجموعات", story:"st9story.mp3", expl:"st9expl.mp3"},
-  {t:"نصف المدى الربيعي والتمثيل الصندوقي", story:"st8story.mp3", expl:"st8expl.mp3"},
-  {t:"التمثيل المزدوج بالساق والأوراق", story:"st7story.mp3", expl:"st7expl.mp3"},
-  {t:"المدى ومقاييس النزعة المركزية", story:"st6story.mp3", expl:"st6expl.mp3"},
-  {t:"مقدار الخطأ", story:"st5story.mp3", expl:"st5expl.mp3"}
+  {t:"المكمل ودي مورجان والفرق", story:"st13story.mp3", storyLen:"٢:٤٣", expl:"st13expl.mp3", explLen:"٨:٢٢"},
+  {t:"من الجدول التكراري ذو المجموعات", story:"st9story.mp3", storyLen:"٢:١٧", expl:"st9expl.mp3", explLen:"٨:٤٠"},
+  {t:"نصف المدى الربيعي والتمثيل الصندوقي", story:"st8story.mp3", storyLen:"٢:٠٦", expl:"st8expl.mp3", explLen:"٩:٣١"},
+  {t:"التمثيل المزدوج بالساق والأوراق", story:"st7story.mp3", storyLen:"٢:٣٤", expl:"st7expl.mp3", explLen:"٨:٣٩"},
+  {t:"المدى ومقاييس النزعة المركزية", story:"st6story.mp3", storyLen:"٢:٠١", expl:"st6expl.mp3", explLen:"٩:١٩"},
+  {t:"مقدار الخطأ", story:"st5story.mp3", storyLen:"٢:٠٠", expl:"st5expl.mp3", explLen:"٩:٠٧"}
 ];
 var S1="margin:12px 8px;padding:12px;border-radius:18px;background:#fdf3e3;border:1px solid #e6d3ad;direction:rtl;text-align:right;color:#6b5a33";
 var S2="margin:12px 8px;padding:12px;border-radius:18px;background:#eaf1f7;border:1px solid #c3d4e3;direction:rtl;text-align:right;color:#5a4d36";
@@ -33,8 +33,8 @@ function add(){
     if(!hit)return;
     var w=el.querySelector(".audWrap");
     if(!w){ w=document.createElement("div"); w.className="audWrap"; el.appendChild(w); }
-    w.insertBefore(blk("🎧 اسمع القصة قبل ما تقرا",hit.story,S1), w.firstChild);
-    w.appendChild(blk("🎧 شرح الدرس",hit.expl,S2));
+    w.insertBefore(blk("🎧 اسمع القصة قبل ما تقرا · "+hit.storyLen,hit.story,S1), w.firstChild);
+    w.appendChild(blk("🎧 شرح الدرس · "+hit.explLen,hit.expl,S2));
   }catch(e){}
 }
 setInterval(add,900);
