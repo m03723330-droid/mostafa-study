@@ -1,6 +1,6 @@
 (function(){
 var A=[
-  {t:"الدرس العاشر", story:"hist10.m4a", expl:""},
+  {t:"الدرس العاشر", story:"hist10.m4a", expl:"hist10expl.mp3"},
   {t:"الدرس الحادي عشر", story:"hist11.m4a", expl:"hist11expl2.m4a"}
 ];
 function blk(title,src,bg,bd){
