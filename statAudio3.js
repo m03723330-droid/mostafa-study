@@ -22,7 +22,7 @@ function blk(title,src,style){
 function add(){
   try{
     var el=document.getElementById("nbList"); if(!el)return;
-    var t=(el.innerText||"").slice(0,260);
+    var t=(el.innerText||"").split(String.fromCharCode(10)).slice(0,5).join(" ");
     if(t.indexOf("رجوع")<0)return;
     if(el.querySelector(".audBlk.stat")||el.querySelector(".audBlk.stat2")||el.querySelector(".audBlk.stat3"))return;
     var hit=null;
