@@ -1,9 +1,9 @@
 (function(){
 var A=[
-  {t:"معادلة خط الانحدار والتنبؤ", story:"st4story_v2.mp3", expl:"st4expl_v2.mp3"},
-  {t:"معامل الانحدار والثابت", story:"st3story_v2.mp3", expl:"st3expl_v2.mp3"},
-  {t:"الانحدار الخطي البسيط", story:"st2story2.mp3", expl:"st2expl_v2.mp3"},
-  {t:"الارتباط", story:"st1story2.mp3", expl:"st1expl_v2.mp3"}
+  {t:"معادلة خط الانحدار والتنبؤ", story:"st4story_v2.mp3", storyLen:"٢:١٨", expl:"st4expl_v2.mp3", explLen:"٩:٢١"},
+  {t:"معامل الانحدار والثابت", story:"st3story_v2.mp3", storyLen:"٢:٠٦", expl:"st3expl_v2.mp3", explLen:"٩:٢٨"},
+  {t:"الانحدار الخطي البسيط", story:"st2story2.mp3", storyLen:"٢:٥٥", expl:"st2expl_v2.mp3", explLen:"٩:١٣"},
+  {t:"الارتباط", story:"st1story2.mp3", storyLen:"٢:٠٨", expl:"st1expl_v2.mp3", explLen:"٩:٣٨"}
 ];
 function blk(cls,title,src,style){
   var d=document.createElement("div");
@@ -31,8 +31,8 @@ function add(){
     if(!hit)return;
     var w=el.querySelector(".audWrap");
     if(!w){ w=document.createElement("div"); w.className="audWrap"; el.appendChild(w); }
-    w.insertBefore(blk("stat","🎧 اسمع القصة قبل ما تقرا",hit.story,S1), w.firstChild);
-    w.appendChild(blk("stat","🎧 شرح الدرس",hit.expl,S2));
+    w.insertBefore(blk("stat","🎧 اسمع القصة قبل ما تقرا · "+hit.storyLen,hit.story,S1), w.firstChild);
+    w.appendChild(blk("stat","🎧 شرح الدرس · "+hit.explLen,hit.expl,S2));
   }catch(e){}
 }
 setInterval(add,900);
