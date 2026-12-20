@@ -23,7 +23,7 @@ var S2="margin:12px 8px;padding:12px;border-radius:18px;background:#eaf1f7;borde
 function add(){
   try{
     var el=document.getElementById("nbList"); if(!el)return;
-    var t=(el.innerText||"").slice(0,600);
+    var t=(el.innerText||"").split(String.fromCharCode(10)).slice(0,5).join(" ");
     if(t.indexOf("رجوع")<0)return;
     if(el.querySelector(".audBlk.stat"))return;
     var hit=null;
