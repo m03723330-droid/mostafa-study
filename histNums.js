@@ -94,15 +94,10 @@ var D=[
 ["مظاهر التدخل الأجنبي","٥","بعثة كيف، وصندوق الدين، والمجلس الأعلى للمالية، والمراقبة الثنائية، ولجنة التحقيق العليا"]
 ]},
 {t:"الدرس العاشر: الحركة الوطنية (الجزء الأول)",r:[
-["أول بيان سياسي لجمعية حلوان","١٨٧٩",""],
-["أخطر بيان لجمعية حلوان","منتصف ١٨٨١","بسبب زيادة التدخل الأجنبي"],
-["الاحتلال البريطاني لمصر","١٨٨٢","بريطانيا هتحتل البلد"],
-["نهاية قانون التصفية كنظام مالي لمصر","١٩٠٤",""],
-["مكونات الحركة الوطنية","٣","أعيان ومثقفين وعسكريين"],
-["مطالب الحركة الوطنية","٥",""],
-["جمعيتان","٢","حلوان السرية، ومصر الفتاة العلنية"],
-["توحيد الديون في مطالب حلوان","بفايدة ٤٪",""],
-["المراقبة الوطنية في مطالب حلوان","٣ أجانب","بموافقة الحكومة"]
+["١٨٧٩","أول بيان سياسي لجمعية حلوان","جمعية حلوان كانت سرية وبتعلّق بياناتها على الحيطة، وأول بيان سياسي أصدرته كان السنة دي."],
+["منتصف ١٨٨١","أخطر بيان لجمعية حلوان","أخطر بيانات الجمعية، وصدر بسبب زيادة التدخل الأجنبي في البلد."],
+["١٨٨٢","الاحتلال البريطاني لمصر","الثورة العرابية فشلت بسبب التدخل الأجنبي، وبريطانيا كانت سبب الفشل ودخلت مصر محتلة."],
+["١٩٠٤","آخر سنة لقانون التصفية","قانون التصفية فضل نظام مصر المالي لحد السنة دي، وبعدها بطّل العمل بيه."]
 ]},
 {t:"الدرس الحادي عشر: الحركة الوطنية والثورة العرابية (الجزء الثاني)",r:[
 ["مرسوم يوليو","١٨٨٠","التمييز داخل الجيش، ومحدش يترقى إلا المتخرج من مدرسة حربية"],
@@ -139,64 +134,26 @@ var D=[
 ]}
 ];
 
-function isYear(s){ return /[٠-٩]{4}/.test(s); }
+function isYear(s){ return /(١٧|١٨|١٩)[٠-٩]{2}/.test(s) && String(s).length<=20; }
+function norm(r){ return isYear(r[0]) ? {y:r[0], e:r[1], d:r[2]||""} : {y:r[1], e:r[0], d:r[2]||""}; }
 function shuf(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
-var ALLYEARS=[], ALLNUMS=[];
-for(var z=0;z<D.length;z++){ for(var y=0;y<D[z].r.length;y++){ if(isYear(D[z].r[y][1])) ALLYEARS.push(D[z].r[y][1]); else ALLNUMS.push(D[z].r[y][1]); } }
-function bank(hit){
-  var qs=[], years=[], dated=[], nums=[], i;
-  for(i=0;i<hit.r.length;i++){
-    if(isYear(hit.r[i][1])){ dated.push(hit.r[i]); if(years.indexOf(hit.r[i][1])<0) years.push(hit.r[i][1]); }
-    else nums.push(hit.r[i]);
-  }
-  var pool=shuf(ALLYEARS.concat(ALLYEARS));
-  for(i=0;i<dated.length;i++){
+var ALLYEARS=[];
+for(var z=0;z<D.length;z++){ for(var y=0;y<D[z].r.length;y++){ var rr=norm(D[z].r[y]); if(isYear(rr.y)) ALLYEARS.push(rr.y); } }
+function dated(hit){ var out=[],i; for(i=0;i<hit.r.length;i++){ var r=norm(hit.r[i]); if(isYear(r.y)) out.push(r); } return out; }
+function bank(rows){
+  var qs=[], pool=shuf(ALLYEARS.concat(ALLYEARS)), i;
+  for(i=0;i<rows.length;i++){
     var wrong=[], k=0;
-    while(wrong.length<3 && k<pool.length){
-      var c=pool[k++];
-      if(c!==dated[i][1] && wrong.indexOf(c)<0) wrong.push(c);
-    }
-    if(wrong.length===3) qs.push({q:"«"+dated[i][0]+"» كانت سنة كام؟", a:dated[i][1], opts:shuf(wrong.concat([dated[i][1]]))});
+    while(wrong.length<3 && k<pool.length){ var c=pool[k++]; if(c!==rows[i].y && wrong.indexOf(c)<0) wrong.push(c); }
+    if(wrong.length===3) qs.push({q:"«"+rows[i].e+"» كانت سنة كام؟", a:rows[i].y, opts:shuf(wrong.concat([rows[i].y]))});
   }
-  for(i=0;i<dated.length;i++){
+  for(i=0;i<rows.length;i++){
     var same=0;
-    for(var j=0;j<dated.length;j++){ if(dated[j][1]===dated[i][1]) same++; }
+    for(var j=0;j<rows.length;j++){ if(rows[j].y===rows[i].y) same++; }
     if(same!==1) continue;
-    var w2=[], k2=0, others=shuf(dated);
-    while(w2.length<3 && k2<others.length){
-      var o=others[k2++];
-      if(o[0]!==dated[i][0] && w2.indexOf(o[0])<0) w2.push(o[0]);
-    }
-    if(w2.length===3) qs.push({q:"سنة "+dated[i][1]+" حصل فيها إيه؟", a:dated[i][0], opts:shuf(w2.concat([dated[i][0]]))});
-  }
-  var npool=shuf(ALLNUMS.concat(ALLNUMS));
-  for(i=0;i<nums.length;i++){
-    var w3=[], k3=0;
-    while(w3.length<3 && k3<npool.length){
-      var c3=npool[k3++];
-      if(c3!==nums[i][1] && w3.indexOf(c3)<0) w3.push(c3);
-    }
-    if(w3.length===3) qs.push({q:"«"+nums[i][0]+"» — الرقم كام؟", a:nums[i][1], opts:shuf(w3.concat([nums[i][1]]))});
-  }
-  for(i=0;i<nums.length;i++){
-    var dup=0;
-    for(var j2=0;j2<nums.length;j2++){ if(nums[j2][1]===nums[i][1]) dup++; }
-    if(dup!==1) continue;
-    var w4=[], k4=0, others2=shuf(nums);
-    while(w4.length<3 && k4<others2.length){
-      var o2=others2[k4++];
-      if(o2[0]!==nums[i][0] && w4.indexOf(o2[0])<0) w4.push(o2[0]);
-    }
-    if(w4.length===3) qs.push({q:"الرقم «"+nums[i][1]+"» بيرجع لإيه في الدرس؟", a:nums[i][0], opts:shuf(w4.concat([nums[i][0]]))});
-  }
-  for(i=0;i<hit.r.length;i++){
-    if(!hit.r[i][2]) continue;
-    var w5=[], k5=0, all=shuf(hit.r);
-    while(w5.length<3 && k5<all.length){
-      var o3=all[k5++];
-      if(o3[2] && o3[2]!==hit.r[i][2] && w5.indexOf(o3[2])<0) w5.push(o3[2]);
-    }
-    if(w5.length===3) qs.push({q:"«"+hit.r[i][0]+"» — إيه اللي حصل فيها؟", a:hit.r[i][2], opts:shuf(w5.concat([hit.r[i][2]]))});
+    var w2=[], k2=0, others=shuf(rows);
+    while(w2.length<3 && k2<others.length){ var o=others[k2++]; if(o.e!==rows[i].e && w2.indexOf(o.e)<0) w2.push(o.e); }
+    if(w2.length===3) qs.push({q:"سنة "+rows[i].y+" حصل فيها إيه؟", a:rows[i].e, opts:shuf(w2.concat([rows[i].e]))});
   }
   return qs;
 }
@@ -207,49 +164,49 @@ function build(hit){
     if(ref){ var fs=parseFloat(getComputedStyle(ref).fontSize); if(fs&&fs>0) base=fs; }
   }catch(e){}
   var big=Math.round(base*1.18*10)/10;
+  var rows=dated(hit);
   var w=document.createElement("div");
   w.className="numBlk";
-  w.style.cssText="margin:18px 8px 26px;padding:16px 16px 12px;border-radius:20px;background:#f4f7ee;border:1px solid #cbd8bb;direction:rtl;text-align:right";
+  w.style.cssText="max-width:700px;margin:20px auto 26px;padding:18px 18px 14px;border-radius:20px;background:#f4f7ee;border:1px solid #cbd8bb;direction:rtl;text-align:right;box-sizing:border-box";
   var h=document.createElement("div");
   h.style.cssText="font-weight:800;font-size:"+Math.round(base*1.12)+"px;color:#4d5f35;margin-bottom:4px";
   h.textContent="📅 الأرقام والمعاهدات";
   w.appendChild(h);
-  var s=document.createElement("div");
-  s.style.cssText="font-size:"+Math.round(base*0.92)+"px;color:#7c7a68;margin-bottom:12px";
-  s.textContent="كل التواريخ والأرقام اللي في الدرس، من الأقدم للأحدث";
-  w.appendChild(s);
-  for(var i=0;i<hit.r.length;i++){
-    var row=hit.r[i];
-    var d=document.createElement("div");
-    d.style.cssText="font-size:"+big+"px;line-height:1.95;margin:0 0 10px";
-    var b1=document.createElement("b");
-    b1.style.cssText="color:#3f4f2b";
-    b1.textContent=row[0];
-    d.appendChild(b1);
-    var sep=document.createElement("span");
-    sep.style.cssText="color:#9a927e";
-    sep.textContent=" — ";
-    d.appendChild(sep);
-    var b2=document.createElement("b");
-    b2.style.cssText="color:#8a6d2f";
-    b2.textContent=row[1];
-    d.appendChild(b2);
-    if(row[2]){
-      var sep2=document.createElement("span");
-      sep2.style.cssText="color:#9a927e";
-      sep2.textContent=" — ";
-      d.appendChild(sep2);
-      var t2=document.createElement("span");
-      t2.style.cssText="color:#3b3a33";
-      t2.textContent=row[2];
-      d.appendChild(t2);
+  var sub=document.createElement("div");
+  sub.style.cssText="font-size:"+Math.round(base*0.92)+"px;color:#7c7a68;margin-bottom:14px";
+  sub.textContent="التواريخ والأحداث اللي في الدرس، من الأقدم للأحدث";
+  w.appendChild(sub);
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    var item=document.createElement("div");
+    item.style.cssText="margin:0 0 16px";
+    var title=document.createElement("div");
+    title.style.cssText="font-size:"+Math.round(base*1.2*10)/10+"px;font-weight:800;line-height:1.8";
+    var y=document.createElement("span");
+    y.style.cssText="color:#8a6d2f";
+    y.textContent=r.y;
+    title.appendChild(y);
+    var s1=document.createElement("span");
+    s1.style.cssText="color:#9a927e";
+    s1.textContent=" — ";
+    title.appendChild(s1);
+    var e1=document.createElement("span");
+    e1.style.cssText="color:#3f4f2b";
+    e1.textContent=r.e;
+    title.appendChild(e1);
+    item.appendChild(title);
+    if(r.d){
+      var desc=document.createElement("div");
+      desc.style.cssText="font-size:"+Math.round(base*1.06*10)/10+"px;line-height:1.85;color:#4a4a40;margin-top:2px";
+      desc.textContent=r.d;
+      item.appendChild(desc);
     }
-    w.appendChild(d);
+    w.appendChild(item);
   }
-  w.appendChild(quizBox(hit, base));
+  w.appendChild(quizBox(rows, base));
   return w;
 }
-function quizBox(hit, base){
+function quizBox(rows, base){
   var box=document.createElement("div");
   box.style.cssText="margin-top:14px;padding-top:12px;border-top:1px dashed #cbd8bb";
   var btn=document.createElement("button");
@@ -260,7 +217,7 @@ function quizBox(hit, base){
   var panel=document.createElement("div");
   panel.style.cssText="display:none;margin-top:12px";
   box.appendChild(panel);
-  var B=bank(hit);
+  var B=bank(rows);
   function render(){
     panel.innerHTML="";
     panel.style.display="block";
@@ -277,7 +234,7 @@ function quizBox(hit, base){
     panel.appendChild(od);
     var again=document.createElement("button");
     again.type="button";
-    again.style.cssText="display:none;font-family:inherit;font-size:"+Math.round(base*0.9)+"px;font-weight:800;color:#4d5f35;background:#fffdf7;border:1px solid #cbd8bb;border-radius:12px;padding:8px 14px;margin-top:10px;cursor:pointer";
+    again.style.cssText="display:none;font-family:inherit;font-size:"+Math.round(base*0.9)+"px;font-weight:800;color:#4d4f35;background:#fffdf7;border:1px solid #cbd8bb;border-radius:12px;padding:8px 14px;margin-top:10px;cursor:pointer";
     again.textContent="٥ أسئلة تانية";
     again.onclick=render;
     panel.appendChild(again);
@@ -304,11 +261,7 @@ function quizBox(hit, base){
             setTimeout(function(){
               idx++;
               if(idx<pick.length) draw();
-              else{
-                qd.textContent="خلصت: "+score+" من "+pick.length;
-                od.innerHTML="";
-                again.style.display="inline-block";
-              }
+              else{ qd.textContent="خلصت: "+score+" من "+pick.length; od.innerHTML=""; again.style.display="inline-block"; }
             }, 900);
           };
           od.appendChild(b);
