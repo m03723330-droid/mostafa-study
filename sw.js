@@ -1,11 +1,41 @@
-const C='study-v14';
-const OFFLINE='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مذاكرة مصطفى</title><body style="background:#04060f;color:#e8f6ff;font-family:system-ui,-apple-system,sans-serif;padding:28px;text-align:center"><div style="font-size:44px">📚</div><h2>مفيش نت دلوقتي</h2><p style="opacity:.75">افتح التطبيق تاني أول ما النت يرجع.</p><button onclick="location.reload()" style="margin-top:18px;padding:12px 24px;border-radius:12px;border:0;background:#22d3ee;color:#04121a;font-size:16px;font-weight:700">جرب تاني</button></body></html>';
-const off=()=>new Response(OFFLINE,{status:200,headers:{'Content-Type':'text/html; charset=utf-8'}});
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json'])).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin)return;
-  const nav=e.request.mode==='navigate';
-  const fresh=nav||/hist1\.js|control\.json|app\.js|app\.css|index\.html/.test(u.pathname);
-  e.respondWith(fetch(e.request,{cache:fresh?'no-store':'default'}).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>0);return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html')).then(r=>r||(e.request.mode==='navigate'?off():new Response('',{status:504,statusText:'offline'}))).catch(()=>e.request.mode==='navigate'?off():new Response('',{status:504,statusText:'offline'}))))
+const CACHE='mostafa-net-first-v3';
+const OFFLINE='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مفيش نت</title><body style="font-family:system-ui;background:#f7f3ea;color:#4b3f2a;text-align:center;padding:40px 20px"><h2>مفيش نت دلوقتي</h2><p style="line-height:1.9">الصفحة دي مش متخزنة على تليفونك. افتح التطبيق أول مرة وانت متصل، وبعد كده هيشتغل أوفلاين.<br>الريكوردات بتتخزن أول ما تسمعها.</p><button onclick="location.reload()" style="margin-top:18px;padding:12px 22px;border-radius:14px;border:none;background:#7a8f5a;color:#fff;font-size:16px">جرب تاني</button></body></html>';
+
+self.addEventListener('install', function(e){ self.skipWaiting(); });
+self.addEventListener('activate', function(e){
+  e.waitUntil(caches.keys().then(function(ks){
+    return Promise.all(ks.filter(function(k){return k!==CACHE}).map(function(k){return caches.delete(k)}));
+  }).then(function(){ return self.clients.claim(); }));
 });
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():clients.openWindow('./')))});
+
+self.addEventListener('fetch', function(e){
+  var req=e.request;
+  if(req.method!=='GET') return;
+  var url=new URL(req.url);
+  if(url.origin!==location.origin) return;
+
+  if(/\.(m4a|mp3|wav|ogg)$/i.test(url.pathname)){
+    e.respondWith(caches.open(CACHE).then(function(c){
+      return c.match(req).then(function(hit){
+        if(hit) return hit;
+        return fetch(req).then(function(res){
+          if(res && res.ok) c.put(req,res.clone());
+          return res;
+        }).catch(function(){ return new Response('',{status:504,statusText:'offline'}); });
+      });
+    }));
+    return;
+  }
+
+  e.respondWith(fetch(req).then(function(res){
+    if(res && res.ok && res.type==='basic'){ var cl=res.clone(); caches.open(CACHE).then(function(c){c.put(req,cl)}); }
+    return res;
+  }).catch(function(){
+    return caches.match(req).then(function(hit){
+      if(hit) return hit;
+      return caches.match('./index.html').then(function(ix){
+        return ix || new Response(OFFLINE,{headers:{'Content-Type':'text/html; charset=utf-8'}});
+      });
+    });
+  }));
+});
