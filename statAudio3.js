@@ -1,8 +1,8 @@
 (function(){
 var A=[
-  {t:"الأحداث المتنافية والجزئي ودي مورجان", story:"st12story.mp3", expl:"st12expl.mp3"},
-  {t:"المصطلحات والمفاهيم الأساسية", story:"st10story.mp3", expl:"st10expl.mp3"},
-  {t:"مسلمات وقوانين الاحتمال", story:"st11story.mp3", expl:"st11expl.mp3"}
+  {t:"الأحداث المتنافية والجزئي ودي مورجان", story:"st12story.mp3", storyLen:"٢:٠٩", expl:"st12expl.mp3", explLen:"٩:٣٣"},
+  {t:"المصطلحات والمفاهيم الأساسية", story:"st10story.mp3", storyLen:"٢:٣١", expl:"st10expl.mp3", explLen:"٩:١٧"},
+  {t:"مسلمات وقوانين الاحتمال", story:"st11story.mp3", storyLen:"٢:١٨", expl:"st11expl.mp3", explLen:"٩:١٢"}
 ];
 var S1="margin:12px 8px;padding:12px;border-radius:18px;background:#fdf3e3;border:1px solid #e6d3ad;direction:rtl;text-align:right;color:#6b5a33";
 var S2="margin:12px 8px;padding:12px;border-radius:18px;background:#eaf1f7;border:1px solid #c3d4e3;direction:rtl;text-align:right;color:#5a4d36";
@@ -30,8 +30,8 @@ function add(){
     if(!hit)return;
     var w=el.querySelector(".audWrap");
     if(!w){ w=document.createElement("div"); w.className="audWrap"; el.appendChild(w); }
-    w.insertBefore(blk("🎧 اسمع القصة قبل ما تقرا",hit.story,S1), w.firstChild);
-    w.appendChild(blk("🎧 شرح الدرس",hit.expl,S2));
+    w.insertBefore(blk("🎧 اسمع القصة قبل ما تقرا · "+hit.storyLen,hit.story,S1), w.firstChild);
+    w.appendChild(blk("🎧 شرح الدرس · "+hit.explLen,hit.expl,S2));
   }catch(e){}
 }
 setInterval(add,900);
