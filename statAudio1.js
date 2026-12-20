@@ -1,0 +1,40 @@
+(function(){
+var A=[
+  {t:"معادلة خط الانحدار والتنبؤ", story:"st4story.mp3", expl:"st4expl.mp3"},
+  {t:"معامل الانحدار والثابت", story:"st3story.mp3", expl:"st3expl.mp3"},
+  {t:"الانحدار الخطي البسيط", story:"st2story.mp3", expl:"st2expl.mp3"},
+  {t:"الارتباط", story:"st1story.mp3", expl:"st1expl.mp3"}
+];
+function blk(cls,title,src,style){
+  var d=document.createElement("div");
+  d.className="audBlk "+cls;
+  d.style.cssText=style;
+  var h=document.createElement("div");
+  h.style.cssText="font-weight:700;font-size:15px;margin-bottom:8px";
+  h.textContent=title;
+  d.appendChild(h);
+  var a=document.createElement("audio");
+  a.controls=true; a.preload="metadata"; a.style.width="100%"; a.src=encodeURI(src);
+  d.appendChild(a);
+  return d;
+}
+var S1="margin:12px 8px;padding:12px;border-radius:18px;background:#fdf3e3;border:1px solid #e6d3ad;direction:rtl;text-align:right;color:#6b5a33";
+var S2="margin:12px 8px;padding:12px;border-radius:18px;background:#eaf1f7;border:1px solid #c3d4e3;direction:rtl;text-align:right;color:#5a4d36";
+function add(){
+  try{
+    var el=document.getElementById("nbList"); if(!el)return;
+    var t=(el.innerText||"").slice(0,600);
+    if(t.indexOf("رجوع")<0)return;
+    if(el.querySelector(".audBlk.stat"))return;
+    var hit=null;
+    for(var i=0;i<A.length;i++){ if(t.indexOf(A[i].t)>=0){hit=A[i];break} }
+    if(!hit)return;
+    var w=el.querySelector(".audWrap");
+    if(!w){ w=document.createElement("div"); w.className="audWrap"; el.appendChild(w); }
+    w.insertBefore(blk("stat","🎧 اسمع القصة قبل ما تقرا",hit.story,S1), w.firstChild);
+    w.appendChild(blk("stat","🎧 شرح الدرس",hit.expl,S2));
+  }catch(e){}
+}
+setInterval(add,900);
+window.addEventListener("load",function(){setTimeout(add,700)});
+})();
