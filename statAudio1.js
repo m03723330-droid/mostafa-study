@@ -1,9 +1,9 @@
 (function(){
 var A=[
-  {t:"معادلة خط الانحدار والتنبؤ", story:"st4story.mp3", expl:"st4expl.mp3"},
-  {t:"معامل الانحدار والثابت", story:"st3story.mp3", expl:"st3expl.mp3"},
-  {t:"الانحدار الخطي البسيط", story:"st2story.mp3", expl:"st2expl.mp3"},
-  {t:"الارتباط", story:"st1story.mp3", expl:"st1expl.mp3"}
+  {t:"معادلة خط الانحدار والتنبؤ", story:"st4story_v2.mp3", expl:"st4expl_v2.mp3"},
+  {t:"معامل الانحدار والثابت", story:"st3story_v2.mp3", expl:"st3expl_v2.mp3"},
+  {t:"الانحدار الخطي البسيط", story:"st2story2.mp3", expl:"st2expl_v2.mp3"},
+  {t:"الارتباط", story:"st1story2.mp3", expl:"st1expl_v2.mp3"}
 ];
 function blk(cls,title,src,style){
   var d=document.createElement("div");
