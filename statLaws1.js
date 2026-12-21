@@ -26,7 +26,6 @@ function build(id){
   var d=SL[id], h='<div id="sl1"><div class="slt">'+d.t+'</div>';
   var au=AUD[id];
   if(au){h+='<div class="lawaud"><div class="lawaudh">\uD83C\uDFA7 \u0627\u0633\u0645\u0639 \u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646 \u00B7 '+au.len+'</div><audio controls preload="metadata" style="width:100%" src="'+au.src+'"></audio></div>';}
-  h+='<div class="slh">\u0627\u0644\u0642\u0648\u0627\u0646\u064A\u0646</div>';
   for(var i=0;i<d.laws.length;i++){var L=d.laws[i];
     h+='<div class="lw"><div class="lwn">'+L.n+'</div><div class="lwf">'+L.f+'</div>';
     if(L.m) h+='<div class="lwm">\u0645\u0639\u0646\u0627\u0647: '+L.m+'</div>';
