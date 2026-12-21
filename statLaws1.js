@@ -94,10 +94,9 @@ function apply(){
   try{
     var el=document.getElementById('nbList'); if(!el) return;
     if(el.querySelector('#sl1')) return;
-    var cur=null;
-    try{ if(typeof nb!=='undefined'&&typeof nbOpen!=='undefined') cur=nb.filter(function(x){return x.id===nbOpen})[0]; }catch(e0){}
-    if(!cur||cur.sub!=='إحصاء'||cur.lesson!==T) return;
     var mm=el.querySelector('.mm3')||el.querySelector('.mmwrap'); if(!mm) return;
+    var head=String((mm.innerText||'').split('\n')[0]||'').replace(/\s+/g,' ').trim();
+    if(head!==T) return;
     var st=document.createElement('style'); st.textContent=CSS;
     var box=document.createElement('div'); box.innerHTML=build();
     var wrap=box.firstChild;
