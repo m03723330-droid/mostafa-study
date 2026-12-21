@@ -41,6 +41,7 @@ function build(id){
 function apply(){
   try{
     var el=document.getElementById('nbList'); if(!el) return;
+    var aw=el.querySelector('.audWrap'); if(aw) aw.style.display='none';
     if(el.querySelector('#sl1')) return;
     var mm=el.querySelector('.mm3')||el.querySelector('.mmwrap'); if(!mm) return;
     var head=String((mm.innerText||'').split('\n')[0]||'').replace(/\s+/g,' ').trim();
@@ -49,7 +50,6 @@ function apply(){
     var box=document.createElement('div'); box.innerHTML=build(id);
     mm.parentNode.insertBefore(st,mm);
     mm.parentNode.replaceChild(box.firstChild,mm);
-    if(id==='9100041'){var aw=el.querySelector('.audWrap'); if(aw&&aw.parentNode) aw.parentNode.removeChild(aw);}
     var hide=['.rule','.imp'];
     for(var i=0;i<hide.length;i++){var e=el.querySelector(hide[i]); if(e) e.style.display='none';}
   }catch(e){}
