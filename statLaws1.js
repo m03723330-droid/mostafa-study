@@ -65,6 +65,7 @@ var QA=[
 ];
 
 var CSS="#sl1{direction:rtl;text-align:right;font-size:20px;line-height:1.95;color:#3b3226;margin:8px 0 6px}"+
+"#sl1 .slt{font-size:24px;font-weight:800;color:#1f1a12;margin:6px 0 14px;line-height:1.7}"+
 "#sl1 .slh{font-size:24px;font-weight:800;color:#1f3b57;margin:26px 0 8px;padding-bottom:6px;border-bottom:2px solid #e6d3ad}"+
 "#sl1 .slh:first-child{margin-top:10px}"+
 "#sl1 .lw{background:#fffdf7;border:1px solid #e8dcc0;border-right:6px solid #c8963e;border-radius:14px;padding:14px 16px;margin:16px 0}"+
@@ -78,7 +79,7 @@ var CSS="#sl1{direction:rtl;text-align:right;font-size:20px;line-height:1.95;col
 "#sl1 .as{font-size:20px;color:#2f2a22;line-height:1.9;margin-top:2px}";
 
 function build(){
-  var h='<div id="sl1"><div class="slh">القوانين</div>';
+  var h='<div id="sl1"><div class="slt">'+T+'</div><div class="slh">القوانين</div>';
   for(var i=0;i<LAWS.length;i++){var L=LAWS[i];
     h+='<div class="lw"><div class="lwn">'+L.n+'</div><div class="lwf">'+L.f+'</div>'+
        '<div class="lws">تقراها: '+L.s+'</div>'+
@@ -92,18 +93,18 @@ function build(){
 function apply(){
   try{
     var el=document.getElementById('nbList'); if(!el) return;
-    var h2=el.querySelector('h2'); if(!h2) return;
-    var t=(h2.textContent||'').replace(/\s+/g,' ').trim();
-    if(t!==T) return;
-    h2.style.fontSize='24px';
     if(el.querySelector('#sl1')) return;
-    var hide=['.blbl','.mmwrap','.mmhint','.imp','.rule'];
-    for(var i=0;i<hide.length;i++){var e=el.querySelector(hide[i]); if(e) e.style.display='none';}
+    var cur=null;
+    try{ if(typeof nb!=='undefined'&&typeof nbOpen!=='undefined') cur=nb.filter(function(x){return x.id===nbOpen})[0]; }catch(e0){}
+    if(!cur||cur.sub!=='إحصاء'||cur.lesson!==T) return;
+    var mm=el.querySelector('.mm3')||el.querySelector('.mmwrap'); if(!mm) return;
     var st=document.createElement('style'); st.textContent=CSS;
     var box=document.createElement('div'); box.innerHTML=build();
-    var card=h2.parentNode;
-    card.insertBefore(st,h2.nextSibling);
-    card.insertBefore(box.firstChild,h2.nextSibling);
+    var wrap=box.firstChild;
+    mm.parentNode.insertBefore(st,mm);
+    mm.parentNode.replaceChild(wrap,mm);
+    var hide=['.rule','.imp'];
+    for(var i=0;i<hide.length;i++){var e=el.querySelector(hide[i]); if(e) e.style.display='none';}
   }catch(e){}
 }
 setInterval(apply,800);
