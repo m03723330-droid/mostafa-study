@@ -65,6 +65,8 @@ var QA=[
 ];
 
 var CSS="#sl1{direction:rtl;text-align:right;font-size:20px;line-height:1.95;color:#3b3226;margin:8px 0 6px}"+
+"#sl1 .lawaud{margin:4px 0 18px;padding:12px;border-radius:16px;background:#eef4fb;border:1px solid #c9dbee}"+
+"#sl1 .lawaudh{font-size:20px;font-weight:800;color:#2c4a6b;margin-bottom:8px}"+
 "#sl1 .slt{font-size:24px;font-weight:800;color:#1f1a12;margin:6px 0 14px;line-height:1.7}"+
 "#sl1 .slh{font-size:24px;font-weight:800;color:#1f3b57;margin:26px 0 8px;padding-bottom:6px;border-bottom:2px solid #e6d3ad}"+
 "#sl1 .slh:first-child{margin-top:10px}"+
@@ -79,7 +81,10 @@ var CSS="#sl1{direction:rtl;text-align:right;font-size:20px;line-height:1.95;col
 "#sl1 .as{font-size:20px;color:#2f2a22;line-height:1.9;margin-top:2px}";
 
 function build(){
-  var h='<div id="sl1"><div class="slt">'+T+'</div><div class="slh">القوانين</div>';
+  var h='<div id="sl1"><div class="slt">'+T+'</div>'+
+   '<div class="lawaud"><div class="lawaudh">🎧 اسمع القوانين · ٦:٢٣</div>'+
+   '<audio controls preload="metadata" style="width:100%" src="laws-11-8817fa8b.mp3"></audio></div>'+
+   '<div class="slh">القوانين</div>';
   for(var i=0;i<LAWS.length;i++){var L=LAWS[i];
     h+='<div class="lw"><div class="lwn">'+L.n+'</div><div class="lwf">'+L.f+'</div>'+
        '<div class="lws">تقراها: '+L.s+'</div>'+
