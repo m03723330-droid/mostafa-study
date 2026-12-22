@@ -6,6 +6,8 @@ function sv(o){try{localStorage.setItem("st_quiz",JSON.stringify(o))}catch(e){}}
 var S=st(), open=null, mode=null;
 function offQ(){try{return localStorage.getItem("st_quiz_off")==="1"}catch(e){return false}}
 function setOff(v){try{if(v)localStorage.setItem("st_quiz_off","1");else localStorage.removeItem("st_quiz_off")}catch(e){}}
+function hidList(){try{return JSON.parse(localStorage.getItem("st_quiz_hidden")||"[]")}catch(e){return []}}
+function setHid(a){try{localStorage.setItem("st_quiz_hidden",JSON.stringify(a))}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function page(){
   var p=document.getElementById("quizPage");
@@ -22,7 +24,8 @@ function head(t,sub){
 }
 function render(){
   var p=page(); p.style.display="block";
-  var sets=window.SEED_QUIZ||[];
+  var H=hidList();
+  var sets=(window.SEED_QUIZ||[]).filter(function(x){return H.indexOf(x.id)<0});
   if(offQ()){open=null;mode=null;
     p.innerHTML=head("الأسئلة","")+'<div style="background:#fff;border:1px solid #ded2b8;border-radius:16px;padding:16px;font-size:14px;color:#6b5b3e;line-height:1.9">الأسئلة متشالة من التطبيق.<br>لو عايز ترجعها تاني، اضغط الزرار اللي تحت.</div>'
       +'<button onclick="__quizRestore()" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;border:none;background:#7a8f5a;color:#fff;font-size:15px;font-weight:700">رجّع الأسئلة</button>';
@@ -30,14 +33,20 @@ function render(){
   }
   if(open){return renderSet(p,sets)}
   var body='';
-  if(!sets.length) body='<div style="color:#8a7b5e">مفيش أسئلة لسه.</div>';
+  if(!sets.length){
+    body='<div style="background:#fff;border:1px solid #ded2b8;border-radius:16px;padding:16px;font-size:14px;color:#6b5b3e;line-height:1.9">مفيش مجموعات ظاهرة دلوقتي.<br>لو مسحت مجموعات، تقدر ترجّعها بالزرار اللي تحت.</div>';
+  }
   sets.forEach(function(s){
     var a=(S[s.id]&&S[s.id].a)||{}; var done=Object.keys(a).length; var tot=s.questions.length;
     var right=(S[s.id]&&S[s.id].r)||0;
-    body+='<div onclick="__quizOpen(\''+s.id+'\')" style="cursor:pointer;background:#fff;border:1px solid #ded2b8;border-radius:16px;padding:14px;margin-bottom:10px">'
+    body+='<div style="display:flex;align-items:stretch;gap:8px;margin-bottom:10px">'
+      +'<div onclick="__quizOpen(\''+s.id+'\')" style="flex:1;cursor:pointer;background:#fff;border:1px solid #ded2b8;border-radius:16px;padding:14px">'
       +'<div style="font-weight:700;font-size:15px;color:#4b3f2a">'+esc(s.lesson)+'</div>'
-      +'<div style="font-size:13px;color:#8a7b5e;margin-top:6px">'+esc(s.subject)+' · '+done+' من '+tot+(done?' · صح '+right:'')+'</div></div>';
+      +'<div style="font-size:13px;color:#8a7b5e;margin-top:6px">'+esc(s.subject)+' · '+tot+' سؤال · '+done+' من '+tot+(done?' · صح '+right:'')+'</div></div>'
+      +'<button onclick="event.stopPropagation();__quizDelSet(\''+s.id+'\')" title="امسح المجموعة دي" style="flex:0 0 auto;width:52px;border:1px solid #e0d3b8;background:#fff;border-radius:16px;color:#a05a4a;font-size:18px;cursor:pointer">🗑</button>'
+      +'</div>';
   });
+  if(H.length){ body+='<button onclick="__quizRestoreSets()" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;border:none;background:#7a8f5a;color:#fff;font-size:15px;font-weight:700">رجّع الأسئلة ('+H.length+')</button>'; }
   body+='<button onclick="__quizWipe()" style="width:100%;margin-top:14px;padding:12px;border-radius:14px;border:1px solid #e0d3b8;background:#fff;color:#a05a4a;font-size:14px">امسح الأسئلة كلها</button>';
   p.innerHTML=head("الأسئلة","اختار مجموعة وابدأ")+body;
 }
@@ -153,6 +162,12 @@ window.__quizEssay=function(id,n){
 window.__quizEssayEdit=function(id,n){
   S=st(); if(S[id]&&S[id].e){delete S[id].e[n]; sv(S);} render();
 };
+window.__quizDelSet=function(id){
+  if(!confirm("تمسح المجموعة دي وكل إجاباتك فيها؟"))return;
+  var H=hidList(); if(H.indexOf(id)<0)H.push(id); setHid(H);
+  S=st(); if(S[id]){delete S[id]; sv(S)} open=null; mode=null; render();
+};
+window.__quizRestoreSets=function(){ setHid([]); open=null; mode=null; render(); };
 window.__quizWipe=function(){
   if(!confirm("متأكد إنك عايز تمسح كل الأسئلة؟"))return;
   setOff(true); open=null; mode=null; render();
