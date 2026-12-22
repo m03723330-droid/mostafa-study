@@ -1,2 +1,2 @@
-/* 40-question history bank lives in quiz40.js */
-(function(){var s=document.createElement('script');s.src='quiz40.js?v=1';document.head.appendChild(s);})();
+/* loads the history bank (quiz40.js) + واجب مسلمات وقوانين الاحتمال */
+(function(){['quiz40.js','quizStatLaws.js','quizStatLawsQ1.js'].forEach(function(f){var s=document.createElement('script');s.src=f+'?v=2';document.head.appendChild(s);});})();
