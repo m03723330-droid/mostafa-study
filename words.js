@@ -29,8 +29,9 @@
     var st=document.createElement('style');
     st.id='wordsCss';
     st.textContent=[
+      '#t-words{padding-bottom:96px}',
       '#t-words .wrow{display:flex;align-items:center;gap:10px}',
-      '#t-words .wen{flex:1;direction:ltr;text-align:left;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;font-weight:700;line-height:1.5;color:var(--tx);cursor:pointer;word-break:break-word}',
+      '#t-words .wen{flex:1;direction:ltr;text-align:right;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;font-weight:700;line-height:1.5;color:var(--tx);cursor:pointer;word-break:break-word}',
       '#t-words .wen:active{opacity:.6}',
       '#t-words .wspk{flex:0 0 auto;width:46px;height:46px;border-radius:50%;font-size:20px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}',
       '#t-words .war{direction:rtl;font-size:16.5px;line-height:1.9;margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd);color:var(--c2);font-weight:600}',
@@ -67,7 +68,7 @@
       + '<input id="wEn" dir="ltr" placeholder="الكلمة أو الجملة بالإنجليزي" style="text-align:left;margin-top:10px">'
       + '<input id="wAr" placeholder="المعنى بالعربي" style="margin-top:8px">'
       + '<button style="width:100%;margin-top:8px" onclick="wordsAdd()">＋ أضف كلمة</button>'
-      + '<div class="wcount">عندك '+words.length+' كلمة</div>'
+      + '<div class="wcount">عندك '+words.length+' كلمات</div>'
       + '</div>'
       + (words.length?list:'<div class="card"><div class="mut">مفيش كلمات لسه. اكتب أول كلمة فوق.</div></div>');
   }
