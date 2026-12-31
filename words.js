@@ -1,10 +1,13 @@
-/* ==== خانة «كلمات جمعتها» (نطق + ترجمة مخفية) ==== */
+/* ==== خانة «كلمات جمعتها» (نطق + معنى الجملة مخفي + معنى كل كلمة لوحدها) ==== */
 (function(){
   var KEY='st_words';
   var SEED=[
-    {en:"about to die", ar:"على وشك إنه يموت، أو البطارية على وشك تخلص"},
-    {en:"I'll charge my phone", ar:"هشحن الموبايل"},
-    {en:"and then come back, check if the water is clean or not", ar:"وبعدين أرجع أشوف المية نضيفة ولا لأ"}
+    {en:"about to die", ar:"على وشك إنه يموت، أو البطارية على وشك تخلص",
+     w:{about:"على وشك (about to = على وشك)", to:"حرف بيربط: على وشك + الفعل", die:"يموت"}},
+    {en:"I'll charge my phone", ar:"هشحن الموبايل",
+     w:{"i'll":"هـ… (اختصار I will = هعمل)", charge:"أشحن", my:"ـي / بتاعي (ملكية)", phone:"الموبايل"}},
+    {en:"and then come back, check if the water is clean or not", ar:"وبعدين أرجع أشوف المية نضيفة ولا لأ",
+     w:{and:"و (ربط)", then:"بعدين", come:"أجي / أرجع", back:"رجوع (come back = يرجع)", check:"أشوف / أتأكد", if:"لو / إذا", the:"الـ (أداة تعريف)", water:"المية", is:"يبقى / يكون", clean:"نضيف", or:"ولا / أو", not:"مش / لأ"}}
   ];
 
   function readWords(){
@@ -16,13 +19,24 @@
     }catch(e){return null}
   }
   function saveWords(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+
   var words=readWords();
   if(!words){
-    words=SEED.map(function(w,i){return {en:w.en,ar:w.ar,at:Date.now()+i}});
+    words=SEED.map(function(w,i){return {en:w.en,ar:w.ar,w:w.w,at:Date.now()+i}});
     saveWords(words);
+  }else{
+    var changed=false;
+    SEED.forEach(function(s){
+      words.forEach(function(x){
+        if(x&&x.en===s.en&&!x.w){x.w=s.w;changed=true}
+      });
+    });
+    if(changed)saveWords(words);
   }
 
   function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function key(w){return String(w||'').toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,'')}
+  function toks(en){return String(en||'').split(/\s+/).filter(function(x){return x})}
 
   function style(){
     if(document.getElementById('wordsCss'))return;
@@ -30,47 +44,129 @@
     st.id='wordsCss';
     st.textContent=[
       '#t-words{padding-bottom:96px}',
-      '#t-words .wrow{display:flex;align-items:center;gap:10px}',
-      '#t-words .wen{flex:1;direction:ltr;text-align:right;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;font-weight:700;line-height:1.5;color:var(--tx);cursor:pointer;word-break:break-word}',
-      '#t-words .wen:active{opacity:.6}',
+      '#t-words .wrow{display:flex;align-items:flex-start;gap:10px}',
+      '#t-words .wen{flex:1;direction:ltr;text-align:right;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;font-weight:700;line-height:1.9;color:var(--tx);word-break:break-word}',
+      '#t-words .wt{cursor:pointer;border-radius:8px;padding:1px 3px;display:inline-block;transition:background .15s}',
+      '#t-words .wt:active{background:rgba(110,124,70,.16)}',
+      '#t-words .wt.sel{background:rgba(110,124,70,.24);box-shadow:inset 0 0 0 1px rgba(110,124,70,.35)}',
       '#t-words .wspk{flex:0 0 auto;width:46px;height:46px;border-radius:50%;font-size:20px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}',
+      '#t-words .wdel{flex:0 0 auto;width:34px;height:34px;border-radius:50%;font-size:15px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--bd);color:var(--mut);margin-top:6px}',
+      '#t-words .warbtn{width:100%;margin-top:10px;font-size:14px;padding:7px 10px}',
       '#t-words .war{direction:rtl;font-size:16.5px;line-height:1.9;margin-top:10px;padding-top:10px;border-top:1px dashed var(--bd);color:var(--c2);font-weight:600}',
       '#t-words .wcard.hid .war{display:none}',
       '#t-words .whint{margin-top:8px;font-size:13.5px;color:var(--mut)}',
-      '#t-words .wcard.hid .whint{display:block}',
-      '#t-words .wcard:not(.hid) .whint{display:none}',
-      '#t-words .wdel{flex:0 0 auto;width:34px;height:34px;border-radius:50%;font-size:15px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--bd);color:var(--mut)}',
+      '#t-words .wcard{position:relative}',
+      '#t-words .wpop{display:none;position:absolute;z-index:8;background:#fffdf7;border:1px solid rgba(110,124,70,.5);border-radius:14px;padding:9px 13px;box-shadow:0 8px 22px rgba(96,80,58,.22);max-width:calc(100% - 16px);font-size:15px;direction:rtl;text-align:right;line-height:1.7}',
+      '#t-words .wpop.on{display:block}',
+      '#t-words .wpop b{direction:ltr;display:inline-block;margin-left:8px;font-size:16px}',
+      '#t-words .wpop .pm{color:var(--c2);font-weight:700}',
+      '#t-words .wpop .pm.no{color:var(--mut);font-weight:600}',
+      '#t-words .wpop .wadd{margin-top:7px;font-size:13px;padding:5px 12px;border-radius:10px}',
       '#t-words .wcount{font-size:13.5px;color:var(--mut);margin-top:4px}'
     ].join('\n');
     document.head.appendChild(st);
+  }
+
+  function cardHtml(w,i){
+    var t=toks(w.en).map(function(tk,k){
+      return '<span class="wt" data-k="'+k+'" onclick="wordsTap('+i+','+k+',this)">'+esc(tk)+'</span>';
+    }).join(' ');
+    return '<div class="card wcard hid" data-i="'+i+'">'
+      + '<div class="wrow">'
+      +   '<div class="wen" dir="ltr">'+t+'</div>'
+      +   '<button class="wspk" onclick="event.stopPropagation();wordsSay('+i+')" title="اسمع النطق">🔊</button>'
+      +   '<button class="wdel" onclick="event.stopPropagation();wordsDel('+i+')" title="حذف">🗑</button>'
+      + '</div>'
+      + '<button class="warbtn ghost" onclick="wordsToggleAr('+i+')">👁 معنى الجملة</button>'
+      + '<div class="war">'+esc(w.ar)+'</div>'
+      + '<div class="whint">دوس على أي كلمة تشوف معناها لوحدها</div>'
+      + '<div class="wpop"></div>'
+      + '</div>';
   }
 
   function render(){
     var box=document.getElementById('wordsBox');
     if(!box)return;
     style();
-    var list=words.map(function(w,i){
-      return '<div class="card wcard hid" data-i="'+i+'">'
-        + '<div class="wrow">'
-        +   '<div class="wen" onclick="wordsToggle('+i+')">'+esc(w.en)+'</div>'
-        +   '<button class="wspk" onclick="event.stopPropagation();wordsSay('+i+')" title="اسمع النطق">🔊</button>'
-        +   '<button class="wdel" onclick="event.stopPropagation();wordsDel('+i+')" title="حذف">🗑</button>'
-        + '</div>'
-        + '<div class="war">'+esc(w.ar)+'</div>'
-        + '<div class="whint">دوس على الكلمة تشوف معناها</div>'
-        + '</div>';
-    }).join('');
-
+    var list=words.map(cardHtml).join('');
     box.innerHTML=
       '<div class="card">'
       + '<h2>🗣 كلمات جمعتها</h2>'
-      + '<div class="mut">اكتب الكلمة أو الجملة زي ما سمعتها، واسمع نطقها، والمعنى مستخبي لحد ما تدوس على الكلمة.</div>'
+      + '<div class="mut">اكتب الكلمة أو الجملة زي ما سمعتها، واسمع نطقها. دوس على أي كلمة تشوف معناها لوحدها، وزرار «معنى الجملة» بيوري الترجمة كاملة.</div>'
       + '<input id="wEn" dir="ltr" placeholder="الكلمة أو الجملة بالإنجليزي" style="text-align:left;margin-top:10px">'
       + '<input id="wAr" placeholder="المعنى بالعربي" style="margin-top:8px">'
       + '<button style="width:100%;margin-top:8px" onclick="wordsAdd()">＋ أضف كلمة</button>'
       + '<div class="wcount">عندك '+words.length+' كلمات</div>'
       + '</div>'
       + (words.length?list:'<div class="card"><div class="mut">مفيش كلمات لسه. اكتب أول كلمة فوق.</div></div>');
+  }
+
+  function cardOf(i){
+    var cards=document.querySelectorAll('#t-words .wcard');
+    for(var k=0;k<cards.length;k++){if(String(cards[k].getAttribute('data-i'))===String(i))return cards[k]}
+    return null;
+  }
+
+  function clearSel(card){
+    var s=card.querySelectorAll('.wt.sel');
+    for(var k=0;k<s.length;k++)s[k].classList.remove('sel');
+  }
+
+  function hidePop(card){
+    var p=card.querySelector('.wpop');
+    if(!p)return;
+    p.classList.remove('on');
+    p.innerHTML='';
+    p.removeAttribute('data-k');
+    clearSel(card);
+  }
+
+  function tap(i,k,el){
+    var card=cardOf(i); if(!card)return;
+    var w=words[i]; if(!w)return;
+    var pop=card.querySelector('.wpop'); if(!pop)return;
+    if(pop.classList.contains('on') && pop.getAttribute('data-k')===String(k)){hidePop(card);return}
+    var list=toks(w.en);
+    var raw=list[k]||'';
+    var kk=key(raw);
+    var m=(w.w&&w.w[kk])||'';
+    clearSel(card);
+    el.classList.add('sel');
+    pop.innerHTML='<b>'+esc(raw.replace(/[,.!?;:]+$/,''))+'</b>'
+      + (m?'<span class="pm">'+esc(m)+'</span>'
+          :'<span class="pm no">معناها مش متسجل</span> <button class="wadd" onclick="wordsAddMeaning('+i+',\''+kk.replace(/'/g,"\\'")+'\')">＋ سجّلها</button>');
+    pop.setAttribute('data-k',String(k));
+    pop.classList.add('on');
+    var cr=card.getBoundingClientRect(), tr=el.getBoundingClientRect();
+    var pw=pop.offsetWidth, ph=pop.offsetHeight;
+    var left=tr.left-cr.left+(tr.width/2)-(pw/2);
+    left=Math.max(8,Math.min(left,card.clientWidth-pw-8));
+    var top=tr.bottom-cr.top+6;
+    if(top+ph>card.clientHeight-4)top=tr.top-cr.top-ph-6;
+    if(top<4)top=tr.bottom-cr.top+6;
+    pop.style.left=left+'px';
+    pop.style.top=top+'px';
+  }
+
+  function toggleAr(i){
+    var card=cardOf(i); if(!card)return;
+    card.classList.toggle('hid');
+    var b=card.querySelector('.warbtn');
+    if(b)b.textContent=card.classList.contains('hid')?'👁 معنى الجملة':'✕ إخفاء المعنى';
+    hidePop(card);
+  }
+
+  function addMeaning(i,kk){
+    var w=words[i]; if(!w)return;
+    var v=prompt('معنى الكلمة «'+kk+'» في الجملة دي إيه؟');
+    if(v==null)return;
+    v=String(v).trim();
+    if(!v)return;
+    if(!w.w)w.w={};
+    w.w[kk]=v;
+    saveWords(words);
+    render();
+    try{toast('اتسجل ✔')}catch(x){}
   }
 
   function add(){
@@ -93,13 +189,6 @@
     saveWords(words);
     render();
     try{toast('اتشالت')}catch(x){}
-  }
-
-  function toggle(i){
-    var cards=document.querySelectorAll('#t-words .wcard');
-    for(var k=0;k<cards.length;k++){
-      if(String(cards[k].getAttribute('data-i'))===String(i))cards[k].classList.toggle('hid');
-    }
   }
 
   function say(i){
@@ -126,7 +215,9 @@
   window.wordsRender=render;
   window.wordsAdd=add;
   window.wordsDel=del;
-  window.wordsToggle=toggle;
+  window.wordsToggleAr=toggleAr;
+  window.wordsTap=tap;
+  window.wordsAddMeaning=addMeaning;
   window.wordsSay=say;
 
   try{if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()}}}catch(e){}
