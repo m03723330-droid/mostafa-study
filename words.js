@@ -17,7 +17,13 @@
     {en:"at all no", ar:"مش جملة كاملة: أصلها من «not at all» يعني «خالص / ولا يهمك»، و no = لأ",
      w:{at:"في (مع at all = خالص)", all:"كل (at all = خالص / إطلاقًا)", no:"لأ"}},
     {en:"I am not available", ar:"أنا مش متاح",
-     w:{i:"أنا", am:"فعل الكينونة مع I (أكون)", not:"مش", available:"متاح"}}
+     w:{i:"أنا", am:"فعل الكينونة مع I (أكون)", not:"مش", available:"متاح"}},
+    {en:"No, you are not a sinner.", ar:"لأ، انت مش خاطي",
+     w:{no:"لأ", you:"انت", are:"فعل الكينونة (you are = انت تكون)", not:"مش", a:"أداة نكرة (واحد / ـًا)", sinner:"خاطي / عاصي (بالمعنى الديني)"}},
+    {en:"right behind you", ar:"وراك بالظبط / خلفك على طول",
+     w:{right:"بالظبط / على طول (right behind = وراك بالظبط)", behind:"وراك / خلفك", you:"انت / ـك"}},
+    {en:"I don't know why I'm happy today", ar:"مش عارف ليه أنا مبسوط النهاردة",
+     w:{i:"أنا", "don't":"مش (اختصار do not)", know:"أعرف", why:"ليه", "i'm":"أنا (اختصار I am)", happy:"مبسوط", today:"النهاردة"}}
   ];
 
   function readWords(){
@@ -30,7 +36,7 @@
   }
   function saveWords(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 
-  var SEEDV=2;
+  var SEEDV=3;
   var words=readWords();
   if(!words){
     words=SEED.map(function(w,i){return {en:w.en,ar:w.ar,w:w.w,at:Date.now()+i}});
