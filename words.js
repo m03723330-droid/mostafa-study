@@ -23,7 +23,15 @@
     {en:"right behind you", ar:"وراك بالظبط / خلفك على طول",
      w:{right:"بالظبط / على طول (right behind = وراك بالظبط)", behind:"وراك / خلفك", you:"انت / ـك"}},
     {en:"I don't know why I'm happy today", ar:"مش عارف ليه أنا مبسوط النهاردة",
-     w:{i:"أنا", "don't":"مش (اختصار do not)", know:"أعرف", why:"ليه", "i'm":"أنا (اختصار I am)", happy:"مبسوط", today:"النهاردة"}}
+     w:{i:"أنا", "don't":"مش (اختصار do not)", know:"أعرف", why:"ليه", "i'm":"أنا (اختصار I am)", happy:"مبسوط", today:"النهاردة"}},
+    {en:"Let's get back to our topic: what are you doing?", ar:"خلّينا نرجع لموضوعنا: انت بتعمل إيه؟",
+     w:{"let's":"خلّينا / يلا (Let's = دعنا)", get:"نـ… (get back = نرجع)", back:"رجوع (get back to = نرجع لـ)", to:"لـ (حرف جر)", our:"بتاعنا / ـنا (ملكية)", topic:"الموضوع", what:"إيه", are:"فعل الكينونة (are you doing = بتعمل)", you:"انت", doing:"بتعمل (فعل مستمر)"}},
+    {en:"Okay, whatever you think is best.", ar:"تمام، اللي انت شايفه أحسن",
+     w:{okay:"تمام / ماشي", whatever:"اللي / أي حاجة (whatever = اللي)", you:"انت", think:"تفتكر / تشوف", is:"يكون / يبقى", best:"أحسن"}},
+    {en:"That was what I thought it meant.", ar:"ده اللي أنا افتكرت إنه كان معناه",
+     w:{that:"ده / دا", was:"كان", what:"اللي", i:"أنا", thought:"افتكرت", it:"هو / ـه (بيرجع على الكلمة أو الجملة)", meant:"كان معناه"}},
+    {en:"You say I am sorry", ar:"معناها الحرفي: «انت بتقول أنا آسف» — وغالبًا المقصود «قول آسف» أو «انت قلت آسف»",
+     w:{you:"انت", say:"بتقول / قول", i:"أنا", am:"فعل الكينونة (أكون)", sorry:"آسف"}}
   ];
 
   function readWords(){
@@ -36,7 +44,7 @@
   }
   function saveWords(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 
-  var SEEDV=3;
+  var SEEDV=4;
   var words=readWords();
   if(!words){
     words=SEED.map(function(w,i){return {en:w.en,ar:w.ar,w:w.w,at:Date.now()+i}});
