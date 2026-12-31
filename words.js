@@ -46,7 +46,7 @@
       '#t-words{padding-bottom:96px}',
       '#t-words .wrow{display:flex;align-items:flex-start;gap:10px}',
       '#t-words .wen{flex:1;direction:ltr;text-align:right;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;font-weight:700;line-height:1.9;color:var(--tx);word-break:break-word}',
-      '#t-words .wt{cursor:pointer;border-radius:8px;padding:1px 3px;display:inline-block;transition:background .15s}',
+      '#t-words .wt{cursor:pointer;border-radius:8px;padding:1px 3px;display:inline-block;transition:background .15s;border-bottom:1px dotted rgba(110,124,70,.55)}',
       '#t-words .wt:active{background:rgba(110,124,70,.16)}',
       '#t-words .wt.sel{background:rgba(110,124,70,.24);box-shadow:inset 0 0 0 1px rgba(110,124,70,.35)}',
       '#t-words .wspk{flex:0 0 auto;width:46px;height:46px;border-radius:50%;font-size:20px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}',
