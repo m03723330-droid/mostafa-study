@@ -7,7 +7,17 @@
     {en:"I'll charge my phone", ar:"هشحن الموبايل",
      w:{"i'll":"هـ… (اختصار I will = هعمل)", charge:"أشحن", my:"ـي / بتاعي (ملكية)", phone:"الموبايل"}},
     {en:"and then come back, check if the water is clean or not", ar:"وبعدين أرجع أشوف المية نضيفة ولا لأ",
-     w:{and:"و (ربط)", then:"بعدين", come:"أجي / أرجع", back:"رجوع (come back = يرجع)", check:"أشوف / أتأكد", if:"لو / إذا", the:"الـ (أداة تعريف)", water:"المية", is:"يبقى / يكون", clean:"نضيف", or:"ولا / أو", not:"مش / لأ"}}
+     w:{and:"و (ربط)", then:"بعدين", come:"أجي / أرجع", back:"رجوع (come back = يرجع)", check:"أشوف / أتأكد", if:"لو / إذا", the:"الـ (أداة تعريف)", water:"المية", is:"يبقى / يكون", clean:"نضيف", or:"ولا / أو", not:"مش / لأ"}},
+    {en:"what's behind you.", ar:"إيه اللي وراك (خلفك)",
+     w:{"what's":"إيه اللي (اختصار what is)", behind:"وراك / خلفك", you:"انت / ـك"}},
+    {en:"You can do something useful instead.", ar:"انت تقدر تعمل حاجة مفيدة بدل كده",
+     w:{you:"انت", can:"تقدر / ينفع", do:"تعمل", something:"حاجة", useful:"مفيد", instead:"بدل كده / بدلها"}},
+    {en:"Why? Are you free?", ar:"ليه؟ انت فاضي؟",
+     w:{why:"ليه", are:"فعل الكينونة (are you = انت تكون) — هنا: انت", you:"انت", free:"فاضي / متاح"}},
+    {en:"at all no", ar:"مش جملة كاملة: أصلها من «not at all» يعني «خالص / ولا يهمك»، و no = لأ",
+     w:{at:"في (مع at all = خالص)", all:"كل (at all = خالص / إطلاقًا)", no:"لأ"}},
+    {en:"I am not available", ar:"أنا مش متاح",
+     w:{i:"أنا", am:"فعل الكينونة مع I (أكون)", not:"مش", available:"متاح"}}
   ];
 
   function readWords(){
@@ -20,10 +30,12 @@
   }
   function saveWords(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
 
+  var SEEDV=2;
   var words=readWords();
   if(!words){
     words=SEED.map(function(w,i){return {en:w.en,ar:w.ar,w:w.w,at:Date.now()+i}});
     saveWords(words);
+    try{localStorage.setItem(KEY+'_seedv',String(SEEDV))}catch(e){}
   }else{
     var changed=false;
     SEED.forEach(function(s){
@@ -31,6 +43,16 @@
         if(x&&x.en===s.en&&!x.w){x.w=s.w;changed=true}
       });
     });
+    var sv=0;
+    try{sv=parseInt(localStorage.getItem(KEY+'_seedv')||'0',10)||0}catch(e){}
+    if(sv<SEEDV){
+      SEED.forEach(function(s){
+        var has=false;
+        for(var k=0;k<words.length;k++){if(words[k]&&words[k].en===s.en){has=true;break}}
+        if(!has){words.push({en:s.en,ar:s.ar,w:s.w,at:Date.now()});changed=true}
+      });
+      try{localStorage.setItem(KEY+'_seedv',String(SEEDV))}catch(e){}
+    }
     if(changed)saveWords(words);
   }
 
